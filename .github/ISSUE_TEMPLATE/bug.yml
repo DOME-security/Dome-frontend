@@ -1,0 +1,58 @@
+name: Bug report
+description: A page in the Dome web app does something wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A wrong verdict on a repository is decided by the scanner, so report it on
+        dome-backend (links below). Security problems, such as repository text rendered
+        as HTML or a curator transaction that differs from its summary, go through the
+        private advisory link instead.
+  - type: dropdown
+    id: page
+    attributes:
+      label: Page
+      options:
+        - Home (/)
+        - Check a repo (/check/repo)
+        - Check a file (/check/file)
+        - Stellar Wave repos (/wave)
+        - Registry (/registry, /registry/indicator/…)
+        - Repository page (/repos/…)
+        - Maintainer dashboard (/dashboard)
+        - Curator console (/curate)
+        - Guides (/guides/…)
+        - Layout, theme or navigation
+        - Build, CI or deployment
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: URL
+      description: The full address, including any `?scan=` id. Use a public repository only.
+      placeholder: https://…/check/repo?scan=…
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      description: For the curator console, also the Freighter version and network.
+      placeholder: Firefox 133 on Android, 360 px wide, dark theme
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Screenshots at the width where it happens help. Never include a secret key or seed phrase.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Console errors, if any. Remove tokens and wallet secrets before pasting.
+      render: text
+    validations:
+      required: true

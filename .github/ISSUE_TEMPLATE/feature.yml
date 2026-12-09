@@ -1,0 +1,39 @@
+name: Feature request
+description: Something the Dome web app should do or explain better.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        New detection rules belong on dome-backend, and contract changes on dome-contracts
+        (links below). This form is for the web app.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: Who runs into it, on which page, and what they are trying to do.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: What the page would show or do. Mention any API endpoint or contract call it would need.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints
+      description: Every change has to keep these.
+      options:
+        - label: Repository-supplied text is shown as plain text, never as HTML
+          required: true
+        - label: Works at 320 px wide, by keyboard, and in light and dark themes
+          required: true
+        - label: Nothing asks for, stores or handles a secret key
+          required: true

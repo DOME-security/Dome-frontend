@@ -1,5 +1,7 @@
 # Contributing to dome-frontend
 
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). Use the issue forms for bugs and feature requests, and the pull request template's checklist before asking for review.
+
 ## Stellar Wave
 
 This repo takes part in the **Stellar Wave Program on Drips**.

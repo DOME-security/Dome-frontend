@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability privately
+    url: https://github.com/DOME-security/Dome-frontend/security/advisories/new
+    about: Rendering bypasses, CSP gaps, misleading curator transactions or anything that could put users' keys at risk. Please do not open a public issue for these.
+  - name: Wrong verdict, missed detection or new rule
+    url: https://github.com/DOME-security/Dome-backend/issues/new/choose
+    about: Verdicts come from the scanner in dome-backend; report false positives and missed detections there.
+  - name: Contracts (Dome Registry on Stellar)
+    url: https://github.com/DOME-security/Dome-contracts/issues
+    about: Issues with the Soroban registry contract or its bindings.
