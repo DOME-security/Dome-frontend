@@ -3,9 +3,12 @@ import { m } from '../../i18n';
 import { Link, useParams } from 'react-router';
 import { EvidenceLinks } from '../../components/ExternalLinks';
 import { LedgerCheck } from '../../components/LedgerCheck';
+import { VerifyCliSection } from '../../components/VerifyCliSection';
 import { ErrorMessage, Loading } from '../../components/Status';
 import { api, isSha256 } from '../../lib/api';
+import { config } from '../../lib/config';
 import { accountUrl, indicatorKindLabel, shortKey, txUrl } from '../../lib/registry';
+import { buildIndicatorCommand } from '../../lib/stellar/cli';
 import { compareIndicator, type ChainIndicator } from '../../lib/stellar/spotcheck';
 import { useLedgerCheck } from '../../lib/stellar/useLedgerCheck';
 import ui from '../../styles/ui.module.css';
@@ -81,6 +84,8 @@ export function IndicatorPage() {
   if (!valid) return <NotFoundPage />;
 
   const tx = data?.known && data.txHash ? txUrl(data.txHash) : null;
+  const contractId = config.networks[config.network]?.contractId || config.registryContractId;
+  const cliCommand = contractId ? buildIndicatorCommand(contractId, config.network, hash) : null;
   return (
     <div className={ui.page}>
       <title>{m.app.titleSuffix(m.indicator.title)}</title>
@@ -126,6 +131,7 @@ export function IndicatorPage() {
           </div>
         ))}
       {ledger.value && <LedgerRecord indicator={ledger.value} />}
+      <VerifyCliSection command={cliCommand} />
     </div>
   );
 }

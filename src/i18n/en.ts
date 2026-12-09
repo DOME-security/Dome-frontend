@@ -527,6 +527,18 @@ export const en = {
       cancel: 'Cancel',
     },
   },
+
+  verifyCli: {
+    heading: 'Verify with the Stellar CLI',
+    intro:
+      'Run this read-only simulation locally with the Stellar CLI to query the Dome Registry contract directly. No account key or signing is required.',
+    repoIdDerivation: (input: string) => `Repository id is the SHA-256 of \`${input}\` (lowercased):`,
+    commandLabel: 'Stellar CLI verification command',
+    copy: 'Copy command',
+    copied: 'Copied',
+    copiedStatus: 'Command copied to clipboard.',
+    notConfigured: 'No registry contract is configured for this network in this build.',
+  },
 };
 
 export type Messages = typeof en;
