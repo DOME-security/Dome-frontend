@@ -28,6 +28,13 @@
       "commit": "5826e1822ebf56b21cd977020aba653e4c93a47a",
       "path": "openapi.json",
       "sha256": "5cdb5fb6b78e80a1f02665a3b4fe61fcc74d735a5aa50d3b2c9bfeee6eb2d908"
+    },
+    {
+      "local": "src/vendor/rules.json",
+      "repository": "DOME-security/Dome-backend",
+      "commit": "5826e1822ebf56b21cd977020aba653e4c93a47a",
+      "path": "packages/engine/rules.json",
+      "sha256": "748e77f50b4ca5024375645a3b3e34bddab6921c7181d0960f4224cbb9133353"
     }
   ]
 }

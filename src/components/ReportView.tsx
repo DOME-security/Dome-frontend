@@ -1,15 +1,13 @@
 import { fileUrl } from '../lib/github';
 import { m } from '../i18n';
-import { parseInline, safeHref } from '../lib/markdown';
-import { describeRule, HONESTY_NOTICE, INCOMPLETE_TEXT, reasonText, SEVERITY_ORDER } from '../lib/rules';
+import { parseInline } from '../lib/markdown';
+import { describeRule, HONESTY_NOTICE, INCOMPLETE_TEXT, reasonText, ruleDocsUrl, SEVERITY_ORDER } from '../lib/rules';
 import type { Finding, Repository, ScanReport } from '../lib/types';
 import ui from '../styles/ui.module.css';
 import { FindingBadge } from './FindingBadge';
 import { InlineNodes } from './SafeMarkdown';
 import styles from './ReportView.module.css';
 import { VerdictBanner } from './VerdictBanner';
-
-const RULE_DOCS = 'https://github.com/DOME-security/Dome-backend/blob/main/docs/rules';
 
 interface Props {
   report: ScanReport;
@@ -83,29 +81,9 @@ export function ReportView({ report, repository, commit }: Props) {
                       <p className={styles.summary}>
                         {reasonText(rule, finding.reasonKey) ?? <InlineNodes nodes={parseInline(rule.summary)} />}
                       </p>
-                      {rule.why && (
-                        <details className={styles.why}>
-                          <summary>{m.report.whyItMatters}</summary>
-                          <p>{rule.why}</p>
-                          {rule.references.length > 0 && (
-                            <ul>
-                              {rule.references.map((ref) => {
-                                const href = safeHref(ref.url);
-                                return href ? (
-                                  <li key={href}>
-                                    <a href={href} target="_blank" rel="noreferrer">
-                                      {ref.title}
-                                    </a>
-                                  </li>
-                                ) : null;
-                              })}
-                            </ul>
-                          )}
-                        </details>
-                      )}
-                      {rule.known ? (
-                        <a href={`${RULE_DOCS}/${rule.id}.md`} target="_blank" rel="noreferrer" className={styles.ruleId}>
-                          {rule.id}
+                      {ruleDocsUrl(rule) ? (
+                        <a href={ruleDocsUrl(rule)!} target="_blank" rel="noreferrer" className={styles.ruleId}>
+                          {m.report.whyItMatters(rule.id)}
                         </a>
                       ) : (
                         <span className={styles.ruleId}>{rule.id}</span>
