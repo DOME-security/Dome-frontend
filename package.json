@@ -22,6 +22,8 @@
     "format:check": "prettier --check .",
     "generate:api": "openapi-typescript src/vendor/openapi.json -o src/lib/api-schema.ts && prettier --write src/lib/api-schema.ts",
     "lighthouse": "lhci autorun",
+    "upstream:check": "node scripts/upstream.mjs check --remote",
+    "upstream:sync": "node scripts/upstream.mjs sync",
     "screenshots": "SCREENSHOTS=1 playwright test e2e/screenshots.spec.ts"
   },
   "dependencies": {
