@@ -275,6 +275,17 @@ export const en = {
     slow: 'This scan is taking longer than usual. It is still not a result: do not open the repository yet.',
     checkAgain: 'Check again',
     history: 'Repository history and on-chain attestation',
+    scansDisabledHeading: 'This deployment does not run live scans',
+    scansDisabledBody:
+      'This hosted Dome API does not run scan workers, so submitting a repository here will not queue a scan. You can check any existing attestation for this repository or run the same scanner yourself.',
+    scansDisabledRepoLink: (slug: string) => `View existing report and attestation for ${slug}`,
+    scansDisabledCliHeading: 'Scan locally with the Dome CLI',
+    scansDisabledCliIntro: 'Clone without opening the repository in an editor, then scan the folder with the Dome CLI:',
+    scansDisabledCliCommand: (repoUrl: string) => `git clone --depth 1 ${repoUrl}\ndome scan .`,
+    scansDisabledActionHeading: 'Or add the Dome GitHub Action',
+    scansDisabledActionIntro: 'Save this workflow as .github/workflows/dome.yml to scan every pull request and push to main:',
+    scansDisabledCopyWorkflow: 'Copy workflow',
+    scansDisabledCopied: 'Copied',
   },
 
   checkFile: {

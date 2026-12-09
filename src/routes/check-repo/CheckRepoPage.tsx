@@ -5,10 +5,12 @@ import { Link, useSearchParams } from 'react-router';
 import { ReportView } from '../../components/ReportView';
 import { ScanProgress } from '../../components/ScanProgress';
 import { ErrorMessage, Loading } from '../../components/Status';
-import { api } from '../../lib/api';
-import { parseGitHubRepo } from '../../lib/github';
+import { ApiError, api } from '../../lib/api';
+import { parseGitHubRepo, type GitHubRepoRef } from '../../lib/github';
 import { isTerminal, nextPollDelay } from '../../lib/polling';
 import ui from '../../styles/ui.module.css';
+import { ACTION_WORKFLOW } from '../dashboard/actionWorkflow';
+import styles from './CheckRepoPage.module.css';
 
 const SCAN_ID = /^[\w-]{1,64}$/;
 const GIT_REF = /^(?!.*\.\.)(?!\/)[\w.\-/]{1,200}(?<!\/)$/;
@@ -93,11 +95,55 @@ function ScanResult({ id }: { id: string }) {
   );
 }
 
+
+function ScansUnavailablePanel({ repo }: { repo: GitHubRepoRef | null }) {
+  const [copied, setCopied] = useState(false);
+  const repoUrl = repo?.url ?? 'https://github.com/owner/repo';
+  return (
+    <section role="alert" className={`${ui.card} ${styles.unavailablePanel}`} aria-labelledby="scans-disabled-heading">
+      <h2 id="scans-disabled-heading">{m.checkRepo.scansDisabledHeading}</h2>
+      <p>{m.checkRepo.scansDisabledBody}</p>
+      {repo && (
+        <p>
+          <Link to={`/repos/${repo.owner}/${repo.repo}`}>
+            {m.checkRepo.scansDisabledRepoLink(`${repo.owner}/${repo.repo}`)}
+          </Link>
+        </p>
+      )}
+      <h3>{m.checkRepo.scansDisabledCliHeading}</h3>
+      <p>{m.checkRepo.scansDisabledCliIntro}</p>
+      <pre tabIndex={0}>
+        <code>{m.checkRepo.scansDisabledCliCommand(repoUrl)}</code>
+      </pre>
+      <h3>{m.checkRepo.scansDisabledActionHeading}</h3>
+      <p>{m.checkRepo.scansDisabledActionIntro}</p>
+      <pre tabIndex={0} aria-label={m.dashboard.workflowLabel}>
+        <code>{ACTION_WORKFLOW}</code>
+      </pre>
+      <button
+        type="button"
+        className={ui.secondary}
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(ACTION_WORKFLOW);
+            setCopied(true);
+          } catch {
+            setCopied(false);
+          }
+        }}
+      >
+        {copied ? m.checkRepo.scansDisabledCopied : m.checkRepo.scansDisabledCopyWorkflow}
+      </button>
+    </section>
+  );
+}
+
 export function CheckRepoPage() {
   const [params, setParams] = useSearchParams();
   const [url, setUrl] = useState('');
   const [ref, setRef] = useState('');
   const [inputError, setInputError] = useState<string | null>(null);
+  const [submittedRepo, setSubmittedRepo] = useState<GitHubRepoRef | null>(null);
   const urlId = useId();
   const refId = useId();
   const errorId = useId();
@@ -123,6 +169,7 @@ export function CheckRepoPage() {
       return;
     }
     setInputError(null);
+    setSubmittedRepo(parsed);
     create.mutate({ repoUrl: parsed.url, gitRef: gitRef || undefined });
   }
 
@@ -176,7 +223,7 @@ export function CheckRepoPage() {
             </p>
           )}
         </form>
-        {create.error && <ErrorMessage error={create.error} />}
+        {create.error && (create.error instanceof ApiError && create.error.status === 503 ? <ScansUnavailablePanel repo={submittedRepo} /> : <ErrorMessage error={create.error} />)}
       </div>
       {validScanId && <ScanResult key={validScanId} id={validScanId} />}
     </div>
