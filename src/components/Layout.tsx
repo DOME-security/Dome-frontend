@@ -10,6 +10,7 @@ const NAV = [
   { to: '/check/repo', label: m.app.nav.checkRepo },
   { to: '/check/file', label: m.app.nav.checkFile },
   { to: '/registry', label: m.app.nav.registry },
+  { to: '/wave', label: m.app.nav.wave },
   { to: '/guides/infected', label: m.app.nav.infected },
   { to: '/dashboard', label: m.app.nav.dashboard },
 ];

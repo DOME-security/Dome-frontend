@@ -21,6 +21,7 @@ export const en = {
       registry: 'Registry',
       infected: 'Infected?',
       dashboard: 'Maintainers',
+      wave: 'Stellar Wave',
     },
     themeLabel: 'Colour theme',
     theme: { system: 'System', light: 'Light', dark: 'Dark' },
@@ -385,6 +386,29 @@ export const en = {
       mismatch: '✗ The report below does not match the hash recorded on chain. Treat this result with suspicion.',
       unavailable: 'The report could not be compared with the chain.',
     },
+  },
+
+  wave: {
+    title: 'Stellar Wave repositories',
+    lead: 'The latest Dome attestation for each Stellar Wave repository, read straight from the Dome Registry contract on Stellar. Nothing on this page comes from the Dome API, so you do not have to trust Dome for it.',
+    contract: (network: string) => `Registry contract on ${network}:`,
+    listLabel: 'Repositories and their latest on-chain attestation',
+    demo: 'Testnet demo data',
+    demoNote: 'An inert repository id seeded by the Dome-contracts testnet script, not a real repository.',
+    reading: 'Reading the ledger…',
+    unavailable: 'Could not reach Stellar to read this attestation. Try again in a moment.',
+    none: 'No attestation on the ledger yet.',
+    checkNow: 'Check it now',
+    verdict: 'Verdict',
+    commit: 'Commit',
+    attester: 'Attester',
+    recorded: 'Recorded',
+    retracted: 'Retracted: this attestation was withdrawn and no longer stands.',
+    details: 'Scan and report',
+    notConfigured: 'This build has no registry contract configured, so it cannot read attestations from Stellar.',
+    addHeading: 'Add a Wave repository',
+    addBody:
+      'Maintain a Stellar Wave repository? Run the Dome Action on pull requests (see the [maintainer dashboard](/dashboard)), then open a pull request that adds it to `src/content/wave-repos.ts` with a link to its Wave listing.',
   },
 
   dashboard: {
