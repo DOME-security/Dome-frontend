@@ -7,12 +7,12 @@ failOnConsoleErrors();
 
 test('explorer: list, ledger spot-check, then an indicator verified on chain', async ({ page }) => {
   await installFakes(page, {
-    knownBad: [ACTIVE_HASH, 'b'.repeat(64)],
+    knownBad: [ACTIVE_HASH, 'b'.repeat(64), 'd'.repeat(64)],
     indicators: { [ACTIVE_HASH]: { status: 'active', campaign: 'demo' } },
   });
   await mockApi(page);
   await page.goto('/registry');
-  await expect(page.getByText(/Verified: a sample of 2 listed fingerprints matches the Stellar testnet ledger/)).toBeVisible();
+  await expect(page.getByText(/Verified: a sample of 3 listed fingerprints matches the Stellar testnet ledger/)).toBeVisible();
   await expect(page.getByRole('cell', { name: 'npm package' })).toBeVisible();
 
   await page.getByTitle(ACTIVE_HASH).click();
