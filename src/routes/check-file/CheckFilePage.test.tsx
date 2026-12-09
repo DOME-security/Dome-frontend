@@ -18,7 +18,13 @@ describe('/check/file', () => {
           sha256: hash,
           known: true,
           campaign: 'demo',
-          evidence: ['https://example.org/advisory', 'javascript:alert(1)'],
+          evidence: [
+            'https://example.org/advisory',
+            'javascript:alert(1)',
+            `sha256:${'e'.repeat(64)}`,
+            `stellar-tx:${'d'.repeat(64)}`,
+            'stellar-tx:not-a-hash',
+          ],
           ledger: 42,
           txHash: 'c'.repeat(64),
         }),
@@ -32,6 +38,13 @@ describe('/check/file', () => {
     expect(screen.getByText(/tasks\.json \(\d+ bytes\)/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'example.org' })).toHaveAttribute('href', 'https://example.org/advisory');
     expect(screen.queryByText(/javascript/)).not.toBeInTheDocument();
+    // Registry evidence: the advisory digest as text, the status transaction as a stellar.expert link.
+    expect(screen.getByText(`Advisory SHA-256 ${'e'.repeat(12)}…`)).toHaveAttribute('title', 'e'.repeat(64));
+    expect(screen.getByRole('link', { name: 'Registry transaction on Stellar' })).toHaveAttribute(
+      'href',
+      `https://stellar.expert/explorer/testnet/tx/${'d'.repeat(64)}`,
+    );
+    expect(screen.queryByText(/not-a-hash/)).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'View transaction' })).toHaveAttribute(
       'href',
       expect.stringContaining('/testnet/tx/'),

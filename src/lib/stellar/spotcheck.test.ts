@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compareAttestation, compareIndicator, compareKnownBad, type ChainAttestation, type ChainIndicator } from './spotcheck';
+import type { OnChainAttestation } from '../types';
 
 const HASH = 'a'.repeat(64);
 const chainIndicator = (overrides: Partial<ChainIndicator> = {}): ChainIndicator => ({
@@ -41,14 +42,18 @@ describe('compareIndicator', () => {
 });
 
 describe('compareAttestation', () => {
-  const backend = {
+  const backend: OnChainAttestation = {
+    index: 0,
     commit: 'ABC123',
     verdict: 'clean',
     reportHash: 'D'.repeat(64),
+    rulesHash: null,
+    scanner: 1,
     attester: 'G',
     ledger: 1,
     txHash: 't',
     closedAt: '',
+    retracted: false,
   };
   const chain: ChainAttestation = {
     commit: 'abc123',
@@ -73,6 +78,15 @@ describe('compareAttestation', () => {
       'The report hash differs from the ledger.',
     ]);
     expect(compareAttestation(null, chain)).toMatchObject({ state: 'mismatch' });
+    expect(compareAttestation({ ...backend, retracted: true }, { ...chain, retractedBy: 'GADMIN' })).toEqual({ state: 'match' });
+    expect(compareAttestation({ ...backend, retracted: true }, chain)).toEqual({
+      state: 'mismatch',
+      differences: ['The Dome API says this attestation was retracted, but the ledger does not.'],
+    });
+    expect(compareAttestation({ ...backend, reportHash: null }, chain)).toEqual({
+      state: 'mismatch',
+      differences: ['The report hash differs from the ledger.'],
+    });
     expect(compareAttestation(backend, null)).toMatchObject({ state: 'mismatch' });
   });
 });

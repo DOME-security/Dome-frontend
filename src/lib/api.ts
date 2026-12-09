@@ -73,11 +73,18 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = (...a
 
   return {
     async createScan(url, ref) {
-      const body = await request('/v1/scans', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(ref ? { url, ref } : { url }),
-      });
+      let body: unknown;
+      try {
+        body = await request('/v1/scans', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(ref ? { url, ref } : { url }),
+        });
+      } catch (error) {
+        // dome-backend answers 503 here when the deployment runs no scan workers.
+        if (error instanceof ApiError && error.status === 503) throw new ApiError(m.apiErrors.status503, 503);
+        throw error;
+      }
       expect(isObject(body) && typeof body.id === 'string', 'created scan');
       return body as unknown as CreatedScan;
     },

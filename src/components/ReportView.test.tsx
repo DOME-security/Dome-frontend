@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { COMMIT, report } from '../test/fixtures';
 import { ReportView } from './ReportView';
 
-const repository = { owner: 'dome-security', repo: 'demo-repo' };
+const repository = { owner: 'dome-security', repo: 'demo-repo', url: 'https://github.com/dome-security/demo-repo' };
 
 describe('ReportView', () => {
   it('shows the verdict, fixed rule text, a file link and the honesty notice', () => {

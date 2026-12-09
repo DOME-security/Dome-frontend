@@ -1,4 +1,4 @@
-import type { IndicatorPage, RepoSummary, Scan, ScanReport } from '../lib/types';
+import type { IndicatorEntry, IndicatorPage, RepoSummary, Scan, ScanReport } from '../lib/types';
 
 // Inert look-alike data. Paths and hashes describe harmless demo files; nothing
 // here is, or links to, real malware.
@@ -58,9 +58,16 @@ export function repoSummary(overrides: Partial<RepoSummary> = {}): RepoSummary {
 
 export const indicatorPage: IndicatorPage = {
   indicators: [
-    { kind: 'hash', value: DEMO_HASH, campaign: 'demo', evidence: ['https://example.org/advisory'] },
-    { kind: 'hash', value: 'b'.repeat(64), campaign: 'demo', evidence: [] },
-    { kind: 'package', value: 'dome-fixture-package', campaign: 'other-demo', evidence: [] },
+    {
+      kind: 'hash',
+      value: DEMO_HASH,
+      campaign: 'demo',
+      evidence: [`sha256:${'e'.repeat(64)}`, `stellar-tx:${'c'.repeat(64)}`],
+      fileKind: 'task',
+    },
+    { kind: 'hash', value: 'b'.repeat(64), campaign: 'demo', evidence: [], fileKind: null },
+    // A kind the published schema does not list: the app must still show it, labelled as other.
+    { kind: 'package', value: 'dome-fixture-package', campaign: 'other-demo', evidence: [] } as unknown as IndicatorEntry,
   ],
   nextCursor: null,
 };

@@ -19,6 +19,13 @@ describe('createApiClient', () => {
     expect(await sentRequests[1]!.json()).toEqual({ url: 'https://github.com/o/r', ref: 'main' });
   });
 
+  it('says scanning is paused when the deployment runs no scan workers (503)', async () => {
+    server.use(http.post('/v1/scans', () => HttpResponse.json({ error: 'no workers' }, { status: 503 })));
+    const error = await client.createScan('https://github.com/o/r').catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).message).toMatch(/not running scans/);
+  });
+
   it('never sends cookies', async () => {
     server.use(http.get('/v1/scans/x', () => HttpResponse.json(scan())));
     await client.getScan('x');

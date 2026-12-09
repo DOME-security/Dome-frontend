@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { installFakes } from './fakes';
 import { failOnConsoleErrors } from './helpers';
-import { ACTIVE_HASH, mockApi } from './mock-api';
+import { ACTIVE_HASH, EVIDENCE_TX_HASH, mockApi } from './mock-api';
 
 failOnConsoleErrors();
 
@@ -13,13 +13,16 @@ test('explorer: list, ledger spot-check, then an indicator verified on chain', a
   await mockApi(page);
   await page.goto('/registry');
   await expect(page.getByText(/Verified: a sample of 2 listed fingerprints matches the Stellar testnet ledger/)).toBeVisible();
-  await expect(page.getByRole('cell', { name: 'dome-fixture-package' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'npm package' })).toBeVisible();
 
   await page.getByTitle(ACTIVE_HASH).click();
   await expect(page).toHaveURL(`/registry/indicator/${ACTIVE_HASH}`);
   await expect(page.getByText(/Verified: this indicator matches/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'On the ledger' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'example.org' })).toHaveAttribute('href', 'https://example.org/advisory');
+  await expect(page.getByRole('link', { name: 'Registry transaction on Stellar' })).toHaveAttribute(
+    'href',
+    `https://stellar.expert/explorer/testnet/tx/${EVIDENCE_TX_HASH}`,
+  );
 });
 
 test('explorer: shows when the ledger disagrees with the API', async ({ page }) => {
