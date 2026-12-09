@@ -1,0 +1,26 @@
+{
+  "$comment": "Pins for every file in src/vendor/. Change only with scripts/upstream.mjs sync; CI runs scripts/upstream.mjs check --remote.",
+  "files": [
+    {
+      "local": "src/vendor/registry-bindings/client.ts",
+      "repository": "DOME-security/Dome-contracts",
+      "commit": "66d3fdc945742890cc9eb78e8f1a5b4904965d35",
+      "path": "bindings/ts/src/client.ts",
+      "sha256": "0292a457d72e4080a91e76137f3c85ae5cbbad8a7a792d35df67063d62dbd2f9"
+    },
+    {
+      "local": "src/vendor/registry-bindings/index.ts",
+      "repository": "DOME-security/Dome-contracts",
+      "commit": "66d3fdc945742890cc9eb78e8f1a5b4904965d35",
+      "path": "bindings/ts/src/index.ts",
+      "sha256": "37af556a87abd7980fc44ebaaf305c952d95baafadad4b29f17c81775c5bc41f"
+    },
+    {
+      "local": "src/vendor/registry-bindings/types.ts",
+      "repository": "DOME-security/Dome-contracts",
+      "commit": "66d3fdc945742890cc9eb78e8f1a5b4904965d35",
+      "path": "bindings/ts/src/types.ts",
+      "sha256": "4e7bfdd28ccdd39033bb9651ba2d385c3796b7bd25853c26175960c8db5c0454"
+    }
+  ]
+}
