@@ -2,13 +2,16 @@ import { useQuery } from '@tanstack/react-query';
 import { m } from '../../i18n';
 import { Link, useParams } from 'react-router';
 import { LedgerCheck } from '../../components/LedgerCheck';
+import { VerifyCliSection } from '../../components/VerifyCliSection';
 import { ReportView } from '../../components/ReportView';
 import { ErrorMessage, Loading } from '../../components/Status';
 import { api, ApiError } from '../../lib/api';
+import { config } from '../../lib/config';
 import { isValidOwner, isValidRepo } from '../../lib/github';
 import { accountUrl, shortKey, txUrl, verifyReportHash, type ReportCheck } from '../../lib/registry';
 import { VERDICT_TEXT } from '../../lib/rules';
 import type { OnChainAttestation, Scan, Verdict } from '../../lib/types';
+import { buildLatestCommand, repoIdHex, repoIdInput } from '../../lib/stellar/cli';
 import { compareAttestation } from '../../lib/stellar/spotcheck';
 import { useLedgerCheck } from '../../lib/stellar/useLedgerCheck';
 import ui from '../../styles/ui.module.css';
@@ -81,6 +84,11 @@ export function RepoPage() {
     queryFn: () => api.getRepo(owner, repo),
     enabled: valid,
   });
+  const { data: repoHex } = useQuery({
+    queryKey: ['repo-id-hex', owner.toLowerCase(), repo.toLowerCase()],
+    queryFn: () => repoIdHex(owner, repo),
+    enabled: valid,
+  });
   const ledger = useLedgerCheck(
     ['attestation', owner.toLowerCase(), repo.toLowerCase()],
     (chain, net) => chain.latestAttestation(net, owner, repo),
@@ -89,6 +97,10 @@ export function RepoPage() {
   );
 
   if (!valid) return <NotFoundPage />;
+
+  const contractId = config.networks[config.network]?.contractId || config.registryContractId;
+  const cliCommand = contractId && repoHex ? buildLatestCommand(contractId, config.network, repoHex) : null;
+  const cliDerivation = repoHex ? { input: repoIdInput(owner, repo), hex: repoHex } : undefined;
 
   // The API answers 200 with both fields null for a repository it has never seen.
   const notScanned = (error instanceof ApiError && error.status === 404) || (data && !data.latestScan && !data.attestation);
@@ -116,6 +128,7 @@ export function RepoPage() {
       {data && (data.attestation || ledger.check.state === 'mismatch') && (
         <LedgerCheck check={ledger.check} subject={m.repo.subject} />
       )}
+      <VerifyCliSection command={cliCommand} derivation={cliDerivation} />
       {data && !notScanned && (
         <>
           {data.attestation ? (

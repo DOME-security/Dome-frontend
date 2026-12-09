@@ -1,7 +1,9 @@
 import { screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
+import { config } from '../../lib/config';
 import { reportHash } from '../../lib/hash';
+import { repoIdHex } from '../../lib/stellar/cli';
 import type { OnChainAttestation } from '../../lib/types';
 import { COMMIT, repoSummary, scan } from '../../test/fixtures';
 import { renderRoute } from '../../test/render';
@@ -124,5 +126,26 @@ describe('/repos/:owner/:repo', () => {
       http.get(PATH, () => HttpResponse.json(repoSummary({ attestation: att }))),
     );
     expect(await screen.findByRole('alert')).toHaveTextContent('The verdict differs from the ledger.');
+  });
+
+  it('shows a collapsible read-only Stellar CLI verification command and copies it', async () => {
+    const att = await attestation();
+    const { user } = renderRoute(
+      '/repos/DOME-Security/Demo-Repo',
+      http.get('/v1/repos/DOME-Security/Demo-Repo', () => HttpResponse.json(repoSummary({ attestation: att }))),
+    );
+    const summary = await screen.findByText('Verify with the Stellar CLI');
+    await user.click(summary);
+
+    const expectedHex = await repoIdHex('DOME-Security', 'Demo-Repo');
+    const expectedCmd = `stellar contract invoke --id ${config.registryContractId} --network ${config.network} -- latest --repo ${expectedHex}`;
+    expect(await screen.findByText(expectedCmd)).toBeInTheDocument();
+    expect(screen.getByText(/github\.com\/dome-security\/demo-repo/)).toBeInTheDocument();
+    expect(expectedCmd).not.toContain('--source');
+
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    await user.click(screen.getByRole('button', { name: 'Copy command' }));
+    expect(writeText).toHaveBeenCalledWith(expectedCmd);
+    expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
   });
 });

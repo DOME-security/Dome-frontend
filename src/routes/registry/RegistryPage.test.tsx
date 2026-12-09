@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
+import { config } from '../../lib/config';
 import { DEMO_HASH, indicatorPage } from '../../test/fixtures';
 import { renderRoute } from '../../test/render';
 import { sentRequests } from '../../test/server';
@@ -160,5 +161,25 @@ describe('/registry/indicator/:hash', () => {
     renderRoute('/registry/indicator/not-a-hash');
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
     expect(sentRequests).toHaveLength(0);
+  });
+
+  it('shows a collapsible read-only Stellar CLI verification command and copies it', async () => {
+    const { user } = renderRoute(
+      `/registry/indicator/${DEMO_HASH}`,
+      http.get(`/v1/indicators/${DEMO_HASH}`, () =>
+        HttpResponse.json({ sha256: DEMO_HASH, known: true, campaign: 'demo', evidence: [], ledger: 7, txHash: 'f'.repeat(64) }),
+      ),
+    );
+    const summary = await screen.findByText('Verify with the Stellar CLI');
+    await user.click(summary);
+
+    const expectedCmd = `stellar contract invoke --id ${config.registryContractId} --network ${config.network} -- indicator --hash ${DEMO_HASH}`;
+    expect(await screen.findByText(expectedCmd)).toBeInTheDocument();
+    expect(expectedCmd).not.toContain('--source');
+
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    await user.click(screen.getByRole('button', { name: 'Copy command' }));
+    expect(writeText).toHaveBeenCalledWith(expectedCmd);
+    expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
   });
 });
