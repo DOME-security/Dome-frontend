@@ -57,6 +57,10 @@ export function headersFile(apiUrl: string | undefined, rpcUrls: string[] = []):
     '  Referrer-Policy: no-referrer',
     '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()',
     '  Cross-Origin-Opener-Policy: same-origin',
+    '  Cache-Control: no-cache',
+    '',
+    '/assets/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
     '',
   ].join('\n');
 }
