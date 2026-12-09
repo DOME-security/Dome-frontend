@@ -96,4 +96,34 @@ describe('/check/repo', () => {
     await user.click(screen.getByRole('button', { name: 'Check' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Too many requests. Wait a minute and try again.');
   });
+
+  it('shows the CLI and Action guidance panel with a repo link on 503', async () => {
+    const { user } = renderRoute(
+      '/check/repo',
+      http.post('/v1/scans', () => HttpResponse.json({ error: 'disabled' }, { status: 503 })),
+    );
+    await user.type(await screen.findByLabelText('GitHub repository'), 'https://github.com/dome-security/demo-repo');
+    await user.click(screen.getByRole('button', { name: 'Check' }));
+
+    const panel = await screen.findByRole('alert');
+    expect(panel).toHaveTextContent(/does not run live scans/i);
+    expect(screen.getByRole('link', { name: /dome-security\/demo-repo/ })).toHaveAttribute(
+      'href',
+      '/repos/dome-security/demo-repo',
+    );
+    expect(panel).toHaveTextContent('dome scan .');
+    expect(panel).toHaveTextContent('pull_request:');
+  });
+
+  it('keeps the generic error message for 500 responses', async () => {
+    const { user } = renderRoute(
+      '/check/repo',
+      http.post('/v1/scans', () => HttpResponse.json({ error: 'boom' }, { status: 500 })),
+    );
+    await user.type(await screen.findByLabelText('GitHub repository'), 'o/r');
+    await user.click(screen.getByRole('button', { name: 'Check' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).not.toHaveTextContent(/does not run live scans/i);
+    expect(alert).toHaveTextContent('The Dome API is having trouble. Try again in a few minutes.');
+  });
 });
