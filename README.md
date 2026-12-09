@@ -1,8 +1,19 @@
 # dome-frontend
 
-**The Dome web app: check a repo or file before you open it.**
+[![ci](https://github.com/DOME-security/Dome-frontend/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DOME-security/Dome-frontend/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/DOME-security/Dome-frontend/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/DOME-security/Dome-frontend/actions/workflows/codeql.yml)
+[![Dome scan](https://github.com/DOME-security/Dome-frontend/actions/workflows/dome.yml/badge.svg?branch=main)](https://github.com/DOME-security/Dome-frontend/actions/workflows/dome.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/DOME-security/Dome-frontend/badge)](https://securityscorecards.dev/viewer/?uri=github.com/DOME-security/Dome-frontend)
 
-Most developers hit by "open-the-folder" malware never had a chance to check first. dome-frontend is the place to check, with nothing to install and on a phone if that is all you have to hand: paste a GitHub link and see what the repository would run when you open, install or build it, or drop in a single file and find out whether it matches a known attack. Files are fingerprinted in the browser and never uploaded. Registry data is checked against the Stellar ledger, so you do not have to take Dome's word for it. Maintainers follow their repositories and set up scanning on every pull request, curators manage the Dome Registry with a Freighter wallet, and plain-language guides walk people through what to do if they think they were infected.
+**Check Stellar repos before you open them, and verify the result on the Stellar ledger.**
+
+A Stellar Wave brings many new repositories and pull requests at once, and developer-targeting malware goes after exactly what Stellar developers keep on their machines: CLI identities, wallet keys, seed phrases. The Dome web app is where you check first, with nothing to install:
+
+1. **Check a repo** (`/check/repo`): paste a GitHub link and see every file that would run code when you open, install or build it, including the Stellar-specific checks (`DOME-STL-*`).
+2. **Verify it on-chain**: the verdict, commit and report hash are attested in the Dome Registry, a Soroban contract on Stellar. Your browser recomputes the report hash and reads the contract directly, so you do not have to take Dome's word for it.
+3. **See Stellar Wave repos** (`/wave`): the repositories taking part in the Wave, each with its latest on-chain attestation and a stellar.expert link.
+
+You can also drop in a single file (hashed in the browser, never uploaded) to see whether it matches a known attack, browse the registry, and follow plain-language guides if you think you were infected. Maintainers follow their repositories and set up scanning on every pull request; curators manage the registry with a Freighter wallet.
 
 Part of the Dome Security org, alongside [dome-backend](https://github.com/DOME-security/Dome-backend) (scanner and API) and [dome-contracts](https://github.com/DOME-security/Dome-contracts) (the Dome Registry on Stellar). Dome protects open-source projects from auto-run malware and is built for the Stellar Wave Program on Drips.
 
@@ -13,6 +24,7 @@ Part of the Dome Security org, alongside [dome-backend](https://github.com/DOME-
 - **Check a repo** (`/check/repo`) — paste a public GitHub URL (optionally a branch or tag); the app queues a scan on dome-backend, follows its status with exponential backoff (1 s, 2 s, 4 s, 8 s, then every 15 s; it stops on a finished scan and offers a manual check after 10 minutes), and shows a report with 🔴 block / 🟠 review / ⚪ info findings, each linked to the exact file and line at the scanned commit. A failed scan is never shown as clean. The link is shareable (`?scan=<id>`).
 - **Check a file** (`/check/file`) — drop a file (up to 25 MB, stated before you pick one) or paste a SHA-256; the fingerprint is computed **in the browser** with Web Crypto and only the hash is looked up. The file never leaves the device, and an end-to-end test proves it.
 - **Registry explorer** (`/registry`, `/registry/indicator/:hash`) — active indicators by kind and campaign with paging. Every page is **spot-checked against the Stellar ledger** through the contract's own bindings: the list re-checks a sample with `is_known_bad`, and the indicator page shows the on-chain record (status, kind, every curator approval, retraction) and says plainly when the ledger and the Dome API disagree.
+- **Stellar Wave repos** (`/wave`) — the Wave's repositories with the latest attestation read straight from the contract (verdict, commit, attester, ledger time), each linked to stellar.expert. A repository with no attestation says so and offers a check.
 - **Repository page** (`/repos/:owner/:repo`) — the latest scan and on-chain attestation. The app recomputes the report hash in the browser and compares the indexed attestation with the contract's `latest()`.
 - **Maintainer dashboard** (`/dashboard`) — follow your repositories and see each one's latest verdict and attestation, and copy the Dome GitHub Action workflow (`pull_request`, read-only token). GitHub sign-in is *planned*; until dome-backend offers it, the list is kept in your browser.
 - **Curator console** (`/curate`) — connect Freighter (address and network always shown, with a warning if the wallet is on another network), then propose, approve or retract an indicator. Testnet is the default; mainnet needs an explicit switch and acknowledgement and stays off until a reviewed mainnet registry is configured. Each click builds and simulates **one** transaction and shows the action, indicator hash, network, signer and fee in plain language before the wallet is asked to sign. Dome never asks for or handles secret keys.
@@ -27,7 +39,17 @@ More, at desktop and phone width, in [`docs/screenshots/`](docs/screenshots/) (r
 
 ## Status
 
-Pre-alpha, testnet only. Every page in the specification exists, with loading, empty and error states, and runs against dome-backend's API and the dome-contracts registry on testnet (the production build was checked reading the seeded demo indicator from the public testnet RPC). Coverage: 143 unit and component tests (Vitest, Testing Library, MSW) and 44 end-to-end tests run at desktop and phone size (Playwright), including axe on all 13 pages in light and dark themes with zero serious or critical violations, and a Lighthouse budget (mobile performance 95–98, accessibility 100 locally). The interfaces owned by the other two repositories are not published yet, so pinned placeholders live in [`src/vendor/`](src/vendor/README.md). There is no public deployment yet. See [Roadmap](#roadmap).
+**Testnet beta.** Every page in the specification exists, with loading, empty and error states, and is configured for the hosted Dome API (`https://dome-api-testnet.fly.dev`) and the Dome Registry on Stellar testnet ([`CCHLCP…7TZUY`](https://stellar.expert/explorer/testnet/contract/CCHLCPUBLL4ROEFP5PR3JY4LUB32TLNB2KDF3DQLG3R53IK5OUW7TZUY)). Unit, component and end-to-end tests run on every pull request at desktop and phone size, with axe on every page in light and dark themes (zero serious or critical violations) and a Lighthouse budget. The API document, rule metadata and contract bindings are exact copies of what the other two repositories publish, pinned to upstream commits and checked in CI ([`src/vendor/`](src/vendor/README.md)). Deployment: [`docs/deployment.md`](docs/deployment.md).
+
+Known limitations:
+
+- **Testnet only, demo data.** The registry contract has not been independently reviewed, so mainnet stays off in the app and in the contract's deploy scripts. The registry holds seeded demo indicators and attestations, and a testnet reset wipes it until it is redeployed.
+- **The hosted API runs no scan workers.** Fly.io cannot restrict a scan machine's egress the way the worker sandbox requires, so `POST /v1/scans` answers `503` there and `/check/repo` says scans are not running. Reports and attestations come from the Dome CLI and the Dome GitHub Action; the app still shows and verifies them.
+- **Ledger checks are spot-checks.** The registry list re-checks a sample of indicators against the contract; indicator and repository pages check every field they show.
+- **No GitHub sign-in yet.** The maintainer dashboard keeps its list in your browser.
+- **English only**, and the registry explorer lists active indicators only (proposed and retracted ones, and per-indicator history, are not shown yet).
+
+See [Roadmap](#roadmap).
 
 ## Architecture
 
@@ -65,7 +87,7 @@ src/
 │   └── theme.ts            Light / dark / system theme
 ├── i18n/               Every UI string (en.ts) and the Messages type a translation implements
 ├── content/guides/en/  Guide text in Markdown, rendered as React elements
-├── vendor/             Pinned placeholders for files owned by other repos (see its README)
+├── vendor/             Exact copies of files published by other Dome repos, pinned (see its README)
 │   ├── openapi.json        dome-backend API
 │   ├── rules.json          dome-backend rule metadata
 │   └── registry-bindings/  dome-contracts generated TypeScript client, unmodified
@@ -74,7 +96,7 @@ src/
 
 config/                 CSP and security headers for builds, with tests for them and for the security lint rules
 e2e/                    Playwright specs, mocked API, chain and wallet fakes, screenshot generator
-scripts/                check-hygiene.sh (CI repo checks), sync-rules.mjs (refresh src/vendor/rules.json)
+scripts/                check-hygiene.sh (CI repo checks), upstream.mjs (check and sync src/vendor/ against upstream)
 docs/                   Deployment guide, screenshots
 .github/                CI, Dome scan, CodeQL, Scorecard workflows; Dependabot; CODEOWNERS
 ```
@@ -169,16 +191,16 @@ Tokens for colour, spacing, type and radius live in [`src/styles/tokens.css`](sr
 
 | Interface | Owned by | Used here | Status |
 |---|---|---|---|
-| REST API (`docs/api.md`) | dome-backend | `src/vendor/openapi.json` → `src/lib/api-schema.ts` → `src/lib/api.ts` | No OpenAPI document upstream yet; written from the routes at a pinned commit |
-| Rule metadata (IDs, titles, reasons, references) | dome-backend engine | `src/vendor/rules.json` → `src/lib/rules.ts` | No `rules.json` upstream yet; extracted by `scripts/sync-rules.mjs` |
+| REST API (`openapi.json`) | dome-backend | `src/vendor/openapi.json` → `src/lib/api-schema.ts` → `src/lib/api.ts` | Published upstream; copied unchanged at a pinned commit |
+| Rule metadata (IDs, titles, reasons, references) | dome-backend engine (`packages/engine/rules.json`) | `src/vendor/rules.json` → `src/lib/rules.ts` | Published upstream; copied unchanged at a pinned commit |
 | Canonical JSON report hash (`report-hash.ts`) | dome-backend | `src/lib/hash.ts` | Recomputed in the browser |
-| `@dome-security/registry-bindings` | dome-contracts (`bindings/ts`) | `src/vendor/registry-bindings/` via `src/lib/stellar/registry-client.ts` | Not on npm yet; byte-identical copy at a pinned commit |
+| `@dome-security/registry-bindings` | dome-contracts (`bindings/ts`) | `src/vendor/registry-bindings/` via `src/lib/stellar/registry-client.ts` | Not on npm yet; byte-identical copy of the build deployed on testnet |
 | Contract id per network | dome-contracts README | `VITE_REGISTRY_CONTRACT_ID` | Testnet only |
 | Contract error codes (`errors.rs`, append-only) | dome-contracts | `src/i18n/en.ts` plain-language messages | In sync |
-| Repo id: SHA-256 of `github.com/owner/repo`, lowercased | Convention between dome-contracts and dome-backend | `src/lib/stellar/registry-client.ts` | **Not yet agreed**: dome-backend's indexer does not use it, so repository spot-checks report a mismatch until it does |
-| Indicator kinds | dome-contracts (`task`, `font`, `config`, `script`, `package`) vs dome-backend index (`hash`, `marker`, `package`, `domain`) | `src/i18n/en.ts` labels for both | **Differ**; the app labels both and the ledger check surfaces disagreements |
+| Repo id: SHA-256 of `github.com/owner/repo`, lowercased | Convention between dome-contracts and dome-backend | `src/lib/stellar/registry-client.ts` | Shared: dome-backend's `repoIdOf` uses the same convention |
+| Indicator kinds | dome-contracts (`task`, `font`, `config`, `script`, `package`), served by dome-backend as `fileKind` | `src/i18n/en.ts` labels | The API's own `kind` is always `hash`; the ledger check surfaces disagreements |
 
-The exact shape assumed for each placeholder is in [`src/vendor/README.md`](src/vendor/README.md).
+What the app relies on in each copied file is in [`src/vendor/README.md`](src/vendor/README.md).
 
 ## Roadmap
 
@@ -205,10 +227,11 @@ Milestones from the original specification, compared with the code in this repo.
   - [x] CI: hygiene, format, lint, typecheck, unit tests on Node 22 and 24, stale-API-type check, build, Playwright, Lighthouse; CodeQL; OpenSSF Scorecard; Dome Action on every pull request; Dependabot
   - [x] `CODEOWNERS` for build config, `.github/`, manifests, lockfile and `src/vendor/`
   - [ ] Branch ruleset on `main` (signed commits, no force-push, code-owner review) (*planned*; a repository setting)
-  - [ ] Replace `src/vendor/` placeholders with published `openapi.json`, `rules.json` and `@dome-security/registry-bindings` (*planned*; waits on the other repos)
-  - [ ] Agree the repo id convention with dome-backend (*planned*)
+  - [x] Use dome-backend's published `openapi.json` and `rules.json`, pinned and checked against upstream in CI
+  - [ ] Use `@dome-security/registry-bindings` from npm (*planned*; not published for the deployed contract version yet)
+  - [x] Share the repo id convention with dome-backend
   - [ ] Pin the Dome Action to its first release instead of building it from a commit (*planned*)
-  - [ ] Public deployment with the headers from `dist/_headers` (*planned*)
+  - [ ] Public testnet deployment with the headers from `dist/_headers` (*in progress*, see [`docs/deployment.md`](docs/deployment.md))
 
 ## Security
 
