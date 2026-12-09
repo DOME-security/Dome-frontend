@@ -62,4 +62,9 @@ All routes are client-side. Configure the host to serve `index.html` for unknown
 
 ## Caching
 
-Files under `dist/assets/` have content hashes in their names and can be cached for a year (`Cache-Control: public, max-age=31536000, immutable`). Serve `index.html` with `Cache-Control: no-cache` so users get new releases.
+The build writes these cache rules to `dist/_headers` automatically (via `config/security-headers.ts`):
+
+- `/*` is served with `Cache-Control: no-cache` so `index.html` and unhashed files are always revalidated when a new release deploys.
+- `/assets/*` is served with `Cache-Control: public, max-age=31536000, immutable` because files under `dist/assets/` have content hashes in their names.
+
+On hosts that do not read `_headers`, mirror these two rules in the host's configuration.
