@@ -9,7 +9,9 @@ afterEach(() => {
 describe('app shell', () => {
   it('renders the home page with navigation and a skip link', async () => {
     renderRoute('/');
-    expect(await screen.findByRole('heading', { level: 1, name: /check a repo before you open it/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /check stellar repos before you open them/i }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#main');
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(nav).toHaveTextContent('Check a repo');
