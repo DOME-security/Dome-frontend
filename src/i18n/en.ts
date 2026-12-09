@@ -1,5 +1,5 @@
 // English text for the whole app. Every user-facing string lives here (rule
-// titles and reasons come from src/vendor/rules.json). A translation is a new
+// titles and reasons come from dome-backend's rules.json in src/vendor/). A translation is a new
 // file with the same shape: `export const fr: Messages = { ... }`.
 //
 // Values that need data are functions, so word order can change per language.
@@ -166,7 +166,7 @@ export const en = {
     caption: 'Findings, most serious first',
     columns: { level: 'Level', what: 'What Dome found', where: 'Where' },
     wholeRepo: 'Whole repository',
-    whyItMatters: 'Why this matters',
+    whyItMatters: (ruleId: string) => `Why this matters (${ruleId})`,
     noFindings: 'No findings.',
     ignored: (n: number) =>
       `${n} ${n === 1 ? 'finding was' : 'findings were'} in test fixtures or allowed by the repository's hash-pinned Dome config, and did not affect the verdict.`,

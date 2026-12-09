@@ -8,7 +8,7 @@ To move a pin, run `pnpm upstream:sync <owner/repo> <commit>`, review the diff, 
 |---|---|---|---|
 | `registry-bindings/` | [Dome-contracts](https://github.com/DOME-security/Dome-contracts) `bindings/ts/src/` | [`66d3fdc`](https://github.com/DOME-security/Dome-contracts/tree/66d3fdc945742890cc9eb78e8f1a5b4904965d35/bindings/ts/src) | That commit is the contract build live on testnet (`CCHLCP…7TZUY`, Wasm `999b3af5…`, per Dome-contracts `docs/deployments.md`). `@dome-security/registry-bindings` is not on npm yet, and the bindings on Dome-contracts `main` target contract 0.2.0, which is not deployed. Switch to the npm package once a version matching the deployed contract is published. |
 | `openapi.json` | [Dome-backend](https://github.com/DOME-security/Dome-backend) `openapi.json` | [`5826e18`](https://github.com/DOME-security/Dome-backend/blob/5826e1822ebf56b21cd977020aba653e4c93a47a/openapi.json) | Dome-backend has no release or package yet; this is the document on its `main` at that commit. Move the pin to a release tag once one exists. |
-| `rules.json` | [Dome-backend](https://github.com/DOME-security/Dome-backend) | `7cc41e8` | Extracted stand-in; replaced by the published file in a follow-up. |
+| `rules.json` | [Dome-backend](https://github.com/DOME-security/Dome-backend) `packages/engine/rules.json` | [`5826e18`](https://github.com/DOME-security/Dome-backend/blob/5826e1822ebf56b21cd977020aba653e4c93a47a/packages/engine/rules.json) | Same as `openapi.json`: no Dome-backend release yet. |
 
 ## `openapi.json`
 
@@ -25,27 +25,32 @@ What the app relies on, beyond the types:
 
 ## `rules.json`
 
-Rule metadata the app uses for every word of a finding. `src/lib/rules.ts` imports it; `src/lib/rules.test.ts` checks the shape.
+Dome-backend's published rule metadata (`packages/engine/rules.json`, generated there from `packages/engine/src/rules`), copied unchanged. `src/lib/rules.ts` reads it and `src/lib/rules.test.ts` checks the shape.
 
 ```json
 {
-  "source": { "repository": "https://github.com/DOME-security/Dome-backend", "commit": "<40-hex sha>", "path": "packages/engine/src/rules" },
+  "schemaVersion": 1,
+  "engineVersion": "0.1.0",
   "rules": [
     {
       "id": "DOME-VSC-001",
-      "title": "Task runs on folder open",
+      "level": "info | review | block",
       "category": "autorun | payload | intel | stellar",
-      "severity": "info | review | block",
-      "summary": "One sentence; may contain `code` spans",
+      "title": "Task runs on folder open",
+      "description": "One sentence; may contain `code` spans",
       "reasons": { "<reasonKey>": "Fixed sentence shown for findings with that reasonKey" },
-      "why": "Why it matters, a few sentences",
-      "references": [{ "title": "…", "url": "https://…" }]
+      "docsUrl": "https://github.com/dome-security/dome-backend/blob/main/docs/rules/DOME-VSC-001.md"
     }
   ]
 }
 ```
 
-Assumptions: rule IDs match `DOME-[A-Z]{3}-\d{3}`; every `Finding.reasonKey` the API sends is a key of that rule's `reasons`; reference URLs are `https`. An unknown rule ID or reason key renders a generic label, never API text. Refresh with `node scripts/sync-rules.mjs <dome-backend checkout>`, which reads the TypeScript sources as syntax and executes nothing.
+Assumptions:
+
+- Rule IDs match `DOME-[A-Z]{3}-\d{3}`.
+- Every `Finding.reasonKey` the API sends is a key of that rule's `reasons`.
+- An unknown rule ID or reason key gets a generic label, never API text.
+- "Why this matters" links to the rule's page under `docs/rules/` in Dome-backend. That page explains the risk, the false positives and the references.
 
 ## `registry-bindings/`
 

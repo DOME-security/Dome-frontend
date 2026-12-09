@@ -25,7 +25,10 @@ describe('ReportView', () => {
     render(<ReportView report={r} repository={repository} commit={COMMIT} />);
     expect(screen.queryByText(/verified safe/)).not.toBeInTheDocument();
     expect(screen.getByText('A VS Code task is set to run automatically when the folder is opened.')).toBeInTheDocument();
-    expect(screen.getByText('Why this matters')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Why this matters (DOME-VSC-001)' })).toHaveAttribute(
+      'href',
+      'https://github.com/DOME-security/Dome-backend/blob/main/docs/rules/DOME-VSC-001.md',
+    );
   });
 
   it('falls back to the rule summary for an unknown reason key', () => {
