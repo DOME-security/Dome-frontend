@@ -13,6 +13,7 @@ const PAGES: [string, string | RegExp][] = [
   ['/registry', 'Dome Registry'],
   [`/registry/indicator/${ACTIVE_HASH}`, 'Indicator'],
   [`/repos/${REPO.owner}/${REPO.repo}`, `${REPO.owner}/${REPO.repo}`],
+  ['/wave', 'Stellar Wave repositories'],
   ['/dashboard', 'Maintainer dashboard'],
   ['/curate', 'Curator console'],
   ['/guides/infected', 'I think I was infected'],
