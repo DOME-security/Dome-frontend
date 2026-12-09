@@ -7,29 +7,21 @@ To move a pin, run `pnpm upstream:sync <owner/repo> <commit>`, review the diff, 
 | Files | Owned by | Pinned to | Why a copy and not a package |
 |---|---|---|---|
 | `registry-bindings/` | [Dome-contracts](https://github.com/DOME-security/Dome-contracts) `bindings/ts/src/` | [`66d3fdc`](https://github.com/DOME-security/Dome-contracts/tree/66d3fdc945742890cc9eb78e8f1a5b4904965d35/bindings/ts/src) | That commit is the contract build live on testnet (`CCHLCP…7TZUY`, Wasm `999b3af5…`, per Dome-contracts `docs/deployments.md`). `@dome-security/registry-bindings` is not on npm yet, and the bindings on Dome-contracts `main` target contract 0.2.0, which is not deployed. Switch to the npm package once a version matching the deployed contract is published. |
-| `openapi.json` | [Dome-backend](https://github.com/DOME-security/Dome-backend) | `7cc41e8` | Hand-written stand-in; replaced by the published document in a follow-up. |
+| `openapi.json` | [Dome-backend](https://github.com/DOME-security/Dome-backend) `openapi.json` | [`5826e18`](https://github.com/DOME-security/Dome-backend/blob/5826e1822ebf56b21cd977020aba653e4c93a47a/openapi.json) | Dome-backend has no release or package yet; this is the document on its `main` at that commit. Move the pin to a release tag once one exists. |
 | `rules.json` | [Dome-backend](https://github.com/DOME-security/Dome-backend) | `7cc41e8` | Extracted stand-in; replaced by the published file in a follow-up. |
 
 ## `openapi.json`
 
-An OpenAPI 3.1 document for the five endpoints the app calls. `pnpm generate:api` turns it into `src/lib/api-schema.ts` with `openapi-typescript`; CI fails if the generated file is stale. `info.x-source` records the commit.
+Dome-backend's OpenAPI 3.1 document, generated there from the server's route schemas (`packages/server`), copied unchanged. `pnpm generate:api` turns it into `src/lib/api-schema.ts` with `openapi-typescript`; CI fails if the generated file is stale. The upstream document inlines every schema, so `src/lib/types.ts` names the shapes the app uses by taking them from the operations (`Scan` is the `200` body of `GET /v1/scans/{id}`, and so on).
 
-Assumed shape of the API (JSON bodies; errors are `{ "error": string }` with a 4xx or 5xx status, and the app never shows that text):
+What the app relies on, beyond the types:
 
-| Request | Response |
-|---|---|
-| `POST /v1/scans` with `{ url: string, ref?: string }` (no other fields) | `202` new or `200` existing: `{ id, status, links: { self } }`; `400`, `429` |
-| `GET /v1/scans/{id}` | `Scan` (below); `404` |
-| `GET /v1/repos/{owner}/{repo}` | `{ repository: { owner, repo }, latestScan: Scan \| null, attestation: OnChainAttestation \| null }`. **Both null for a repository Dome has never seen** (status 200, not 404). |
-| `GET /v1/indicators?limit=1..500&cursor=` | `{ indicators: { kind, value, campaign, evidence: string[] }[], nextCursor: string \| null }` |
-| `GET /v1/indicators/{sha256}` | `{ sha256, known: false }` or `{ sha256, known: true, campaign, evidence: string[], ledger, txHash }` |
-
-- `Scan`: `{ id, repository: { owner, repo, url }, ref: string | null, commit: string | null, pullRequest: number | null, status: "queued" | "running" | "done" | "failed", verdict: "clean" | "review" | "block" | "incomplete" | null, createdAt, startedAt, finishedAt, attestation: { tx } | null }`, plus `report` and `reportHash` **only once a report exists** (omitted, not null, before that) and `error` when `failed`.
-- `report`: the engine's `ScanResult`: `{ tool: { name: "dome", version }, target, scope: "full" | "diff", verdict, findings, incomplete: { path, reason }[], stats: { filesInTree, filesInScope, rulesRun } }`.
-- `Finding`: `{ ruleId, relatedRules: string[], severity: "info" | "review" | "block", reasonKey, reason, locations: { path, line?, column? }[], fixture?, allowed? }`. The app renders `locations[].path` as text and ignores `reason`.
-- `reportHash`: lowercase hex SHA-256 of the report as canonical JSON (object keys sorted at every level, `undefined` dropped), matching `report-hash.ts`. The app recomputes it.
-- `OnChainAttestation`: `{ commit, verdict, reportHash, attester, ledger, txHash, closedAt }`.
-- Indicator `kind` in the backend index is `hash`, `marker`, `package` or `domain`. **This differs from the contract**, whose kinds are `task`, `font`, `config`, `script`, `package`.
+- Errors are `{ "error": string }` with a 4xx or 5xx status. The app never shows that text; `src/lib/api.ts` has its own wording per status, including `503` on `POST /v1/scans` (the deployment runs no scan workers).
+- `GET /v1/repos/{owner}/{repo}` answers `200` with `latestScan` and `attestation` both `null` for a repository Dome has never seen.
+- `report` and `reportHash` are present only once a report exists. `reportHash` is the lowercase hex SHA-256 of the report as canonical JSON, and the app recomputes it.
+- The indexed `attestation` can be `retracted`, and its `reportHash` can be `null`; the ledger check compares both with the contract.
+- Indicator `kind` is always `hash`; the contract's kind (`task`, `font`, `config`, `script`, `package`) is `fileKind`. `evidence` entries are `sha256:<hex>` (the published advisory's digest) and `stellar-tx:<hex>` (the registry transaction behind the current status). The app links the transaction to stellar.expert and shows the digest as text.
+- `/healthz` and `/v1/webhooks/github` are in the document but are not for browsers, and the app does not call them.
 
 ## `rules.json`
 

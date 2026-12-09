@@ -7,6 +7,10 @@ export const FIXTURE_TASKS =
   '{"version":"2.0.0","tasks":[{"label":"x","command":"echo DOME_FIXTURE","runOptions":{"runOn":"folderOpen"}}]}';
 export const ACTIVE_HASH = 'a'.repeat(64);
 export const REPO = { owner: 'dome-security', repo: 'demo-repo' };
+// Registry evidence as dome-backend publishes it: the advisory digest and the status transaction.
+export const EVIDENCE_TX_HASH = 'e'.repeat(64);
+const EVIDENCE_DIGEST = `sha256:${'f'.repeat(64)}`;
+const EVIDENCE_TX = `stellar-tx:${EVIDENCE_TX_HASH}`;
 
 const finding = (ruleId: string, severity: string, reasonKey: string, path: string, line: number) => ({
   ruleId,
@@ -93,9 +97,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Re
     if (pathname === '/v1/indicators') {
       return json({
         indicators: [
-          { kind: 'hash', value: ACTIVE_HASH, campaign: 'demo', evidence: ['https://example.org/advisory'] },
-          { kind: 'hash', value: 'b'.repeat(64), campaign: 'demo', evidence: [] },
-          { kind: 'package', value: 'dome-fixture-package', campaign: 'other-demo', evidence: [] },
+          { kind: 'hash', value: ACTIVE_HASH, campaign: 'demo', evidence: [EVIDENCE_DIGEST, EVIDENCE_TX], fileKind: 'task' },
+          { kind: 'hash', value: 'b'.repeat(64), campaign: 'demo', evidence: [], fileKind: null },
+          { kind: 'hash', value: 'd'.repeat(64), campaign: 'other-demo', evidence: [], fileKind: 'package' },
         ],
         nextCursor: searchParams.get('cursor') ? null : null,
       });
@@ -108,7 +112,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Re
             sha256,
             known: true,
             campaign: 'demo',
-            evidence: ['https://example.org/advisory'],
+            evidence: [EVIDENCE_DIGEST, EVIDENCE_TX],
+            fileKind: 'task',
             ledger: 42,
             txHash: 'c'.repeat(64),
           })

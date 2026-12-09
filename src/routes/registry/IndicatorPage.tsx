@@ -80,7 +80,7 @@ export function IndicatorPage() {
 
   if (!valid) return <NotFoundPage />;
 
-  const tx = data?.known ? txUrl(data.txHash) : null;
+  const tx = data?.known && data.txHash ? txUrl(data.txHash) : null;
   return (
     <div className={ui.page}>
       <title>{m.app.titleSuffix(m.indicator.title)}</title>
@@ -103,15 +103,15 @@ export function IndicatorPage() {
             <dd className={ui.mono}>{data.campaign}</dd>
             <dt>{m.indicator.evidence}</dt>
             <dd>
-              <EvidenceLinks urls={data.evidence} />
+              <EvidenceLinks urls={data.evidence ?? []} />
             </dd>
             <dt>{m.indicator.ledger}</dt>
-            <dd>{data.ledger}</dd>
+            <dd>{data.ledger ?? <span className={ui.muted}>{m.indicator.notAvailable}</span>}</dd>
             <dt>{m.indicator.transaction}</dt>
             <dd>
               {tx ? (
                 <a href={tx} target="_blank" rel="noreferrer" className={ui.mono}>
-                  {data.txHash.slice(0, 16)}…
+                  {data.txHash!.slice(0, 16)}…
                 </a>
               ) : (
                 <span className={ui.muted}>{m.indicator.notAvailable}</span>

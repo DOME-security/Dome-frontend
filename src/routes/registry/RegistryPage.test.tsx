@@ -18,7 +18,8 @@ describe('/registry', () => {
     expect(within(table).getAllByRole('row')).toHaveLength(4);
     expect(within(table).getByTitle(DEMO_HASH)).toHaveAttribute('href', `/registry/indicator/${DEMO_HASH}`);
     expect(within(table).getByText('dome-fixture-package')).toBeInTheDocument();
-    expect(within(table).getAllByText('File fingerprint')).toHaveLength(2);
+    expect(within(table).getByText('Editor task file')).toBeInTheDocument();
+    expect(within(table).getAllByText('File fingerprint')).toHaveLength(1);
 
     await user.selectOptions(screen.getByLabelText('Campaign'), 'other-demo');
     expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(2);

@@ -61,8 +61,13 @@ function Attestation({ attestation, scan }: { attestation: OnChainAttestation; s
           )}
         </dd>
         <dt>{m.repo.reportHash}</dt>
-        <dd className={ui.mono}>{attestation.reportHash}</dd>
+        <dd className={ui.mono}>{attestation.reportHash ?? m.repo.reportHashMissing}</dd>
       </dl>
+      {attestation.retracted && (
+        <p role="alert">
+          <strong>{m.repo.retracted}</strong>
+        </p>
+      )}
       {sameCommit ? check && <p role="status">{CHECK_TEXT[check]}</p> : <p className={ui.hint}>{m.repo.otherCommit}</p>}
     </section>
   );

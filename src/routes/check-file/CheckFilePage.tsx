@@ -25,7 +25,7 @@ function LookupResult({ target }: { target: Target }) {
   if (isPending) return <Loading label={m.checkFile.lookingUp} />;
   if (error) return <ErrorMessage error={error} />;
 
-  const tx = data.known ? txUrl(data.txHash) : null;
+  const tx = data.known && data.txHash ? txUrl(data.txHash) : null;
   return (
     <section aria-label={m.checkFile.resultLabel}>
       {data.known ? (
@@ -40,14 +40,14 @@ function LookupResult({ target }: { target: Target }) {
             <dd className={ui.mono}>{data.campaign}</dd>
             <dt>{m.checkFile.evidence}</dt>
             <dd>
-              <EvidenceLinks urls={data.evidence} />
+              <EvidenceLinks urls={data.evidence ?? []} />
             </dd>
             <dt>{m.checkFile.recorded}</dt>
             <dd>
-              {m.checkFile.ledger(data.ledger)}
+              {data.ledger !== undefined && m.checkFile.ledger(data.ledger)}
               {tx && (
                 <>
-                  {' · '}
+                  {data.ledger !== undefined && ' · '}
                   <a href={tx} target="_blank" rel="noreferrer">
                     {m.checkFile.viewTx}
                   </a>

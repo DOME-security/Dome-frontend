@@ -74,6 +74,8 @@ export const en = {
     'read-error': 'Could not be read',
     'invalid-config': 'Configuration could not be parsed',
     'unsupported-entry': 'Unsupported file type',
+    'parse-error': 'Could not be parsed',
+    'rule-error': 'A rule failed on this file',
   } as Record<string, string>,
 
   unknownRule: {
@@ -89,6 +91,7 @@ export const en = {
     status400: 'The Dome API could not accept that request. Check the link and try again.',
     status404: 'Not found.',
     status429: 'Too many requests. Wait a minute and try again.',
+    status503: 'This Dome API is not running scans right now. Try again later.',
     status5xx: 'The Dome API is having trouble. Try again in a few minutes.',
     other: (status: number) => `The Dome API returned an error (${status}).`,
   },
@@ -97,6 +100,11 @@ export const en = {
     `This file is ${sizeMb} MB. Dome can check files up to ${maxMb} MB in the browser. Payloads are usually small: check the repository it came from instead.`,
 
   network,
+
+  evidence: {
+    transaction: 'Registry transaction on Stellar',
+    digest: (prefix: string) => `Advisory SHA-256 ${prefix}`,
+  },
 
   indicatorKind: {
     hash: 'File fingerprint',
@@ -146,6 +154,7 @@ export const en = {
       noAttestation: 'The ledger has no attestation for this repository.',
       extraAttestation: 'The ledger has an attestation the Dome API does not show.',
       retracted: 'The ledger says this attestation was retracted.',
+      notRetracted: 'The Dome API says this attestation was retracted, but the ledger does not.',
       commit: 'The commit differs from the ledger.',
       verdict: 'The verdict differs from the ledger.',
       reportHash: 'The report hash differs from the ledger.',
@@ -162,8 +171,25 @@ export const en = {
     ignored: (n: number) =>
       `${n} ${n === 1 ? 'finding was' : 'findings were'} in test fixtures or allowed by the repository's hash-pinned Dome config, and did not affect the verdict.`,
     unreadable: (n: number) => `${n} ${n === 1 ? 'file' : 'files'} could not be read`,
-    stats: (scope: 'full' | 'diff', inScope: number, inTree: number, rules: number, version: string) =>
-      `${scope === 'diff' ? 'Changes scanned' : 'Full repository scanned'}: ${inScope} of ${inTree} files, ${rules} rules, Dome ${version}.`,
+    stats: (
+      scope: 'full' | 'diff',
+      inScope: number | undefined,
+      inTree: number | undefined,
+      rules: number | undefined,
+      version: string,
+    ) =>
+      [
+        scope === 'diff' ? 'Changes scanned' : 'Full repository scanned',
+        ': ',
+        [
+          inScope !== undefined && inTree !== undefined ? `${inScope} of ${inTree} files` : null,
+          rules !== undefined ? `${rules} rules` : null,
+          `Dome ${version}`,
+        ]
+          .filter(Boolean)
+          .join(', '),
+        '.',
+      ].join(''),
   },
 
   scanProgress: {
@@ -351,6 +377,8 @@ export const en = {
     attester: 'Attester',
     recorded: 'Recorded',
     reportHash: 'Report hash',
+    reportHashMissing: 'Not recorded',
+    retracted: 'Retracted: this attestation was withdrawn and no longer stands.',
     otherCommit: 'This attestation is for a different commit from the latest scan below.',
     check: {
       match: '✓ The report below hashes to the value recorded on chain.',

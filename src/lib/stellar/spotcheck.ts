@@ -52,10 +52,11 @@ export function compareAttestation(backend: OnChainAttestation | null, chain: Ch
   if (!chain) return { state: 'mismatch', differences: [diff.noAttestation] };
   if (!backend) return { state: 'mismatch', differences: [diff.extraAttestation] };
   const differences: string[] = [];
-  if (chain.retractedBy) differences.push(diff.retracted);
+  if (chain.retractedBy && !backend.retracted) differences.push(diff.retracted);
+  if (!chain.retractedBy && backend.retracted) differences.push(diff.notRetracted);
   if (backend.commit.toLowerCase() !== chain.commit) differences.push(diff.commit);
   if (backend.verdict !== chain.verdict) differences.push(diff.verdict);
-  if (backend.reportHash.toLowerCase() !== chain.report) differences.push(diff.reportHash);
+  if (backend.reportHash?.toLowerCase() !== chain.report) differences.push(diff.reportHash);
   return differences.length ? { state: 'mismatch', differences } : { state: 'match' };
 }
 

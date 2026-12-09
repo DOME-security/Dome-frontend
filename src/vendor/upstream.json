@@ -21,6 +21,13 @@
       "commit": "66d3fdc945742890cc9eb78e8f1a5b4904965d35",
       "path": "bindings/ts/src/types.ts",
       "sha256": "4e7bfdd28ccdd39033bb9651ba2d385c3796b7bd25853c26175960c8db5c0454"
+    },
+    {
+      "local": "src/vendor/openapi.json",
+      "repository": "DOME-security/Dome-backend",
+      "commit": "5826e1822ebf56b21cd977020aba653e4c93a47a",
+      "path": "openapi.json",
+      "sha256": "5cdb5fb6b78e80a1f02665a3b4fe61fcc74d735a5aa50d3b2c9bfeee6eb2d908"
     }
   ]
 }

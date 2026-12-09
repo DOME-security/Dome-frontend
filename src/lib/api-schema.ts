@@ -4,48 +4,36 @@
  */
 
 export interface paths {
-  '/v1/scans': {
+  '/healthz': {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    get?: never;
-    put?: never;
-    /** Queue a scan of a public GitHub repository */
-    post: operations['createScan'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/v1/scans/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    /** Liveness check */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              ok: boolean;
+            };
+          };
+        };
+      };
     };
-    get: operations['getScan'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/v1/repos/{owner}/{repo}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Latest scan and latest on-chain attestation; both null for a repository Dome has not seen */
-    get: operations['getRepo'];
     put?: never;
     post?: never;
     delete?: never;
@@ -61,8 +49,56 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Active indicators approved on the Dome Registry, ordered by kind and value */
-    get: operations['listIndicators'];
+    /**
+     * Page through active registry indicators
+     * @description The source `dome intel update` reads.
+     */
+    get: {
+      parameters: {
+        query?: {
+          cursor?: string;
+          limit?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              indicators: {
+                /** @constant */
+                kind: 'hash';
+                value: string;
+                campaign: string;
+                /** @description `sha256:<hex>` digest of the published advisory and `stellar-tx:<hex>`, the registry transaction behind the current status. */
+                evidence: string[];
+                /** @enum {null|string} */
+                fileKind: 'task' | 'font' | 'config' | 'script' | 'package' | null;
+              }[];
+              nextCursor: null | string;
+            };
+          };
+        };
+        /** @description Invalid request */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: string;
+            };
+          };
+        };
+      };
+    };
     put?: never;
     post?: never;
     delete?: never;
@@ -78,9 +114,534 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get: operations['getIndicator'];
+    /**
+     * Is this file hash a known-bad indicator?
+     * @description Hash the file locally (SHA-256) and look the digest up; the file itself is never uploaded.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          sha256: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              sha256: string;
+              /** @description True only for indicators the registry curators activated. */
+              known: boolean;
+              campaign?: string;
+              /** @description `sha256:<hex>` digest of the published advisory and `stellar-tx:<hex>`, the registry transaction behind the current status. */
+              evidence?: string[];
+              /** @enum {null|string} */
+              fileKind?: 'task' | 'font' | 'config' | 'script' | 'package' | null;
+              ledger?: number;
+              txHash?: string;
+            };
+          };
+        };
+        /** @description Invalid request */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: string;
+            };
+          };
+        };
+      };
+    };
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/repos/{owner}/{repo}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A repository's latest scan and on-chain attestation */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          owner: string;
+          repo: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              repository: {
+                owner: string;
+                repo: string;
+              };
+              latestScan: {
+                /** Format: uuid */
+                id: string;
+                repository: {
+                  owner: string;
+                  repo: string;
+                  url: string;
+                };
+                ref: null | string;
+                commit: null | string;
+                pullRequest: null | number;
+                /** @enum {string} */
+                status: 'queued' | 'running' | 'done' | 'failed';
+                /** @enum {null|string} */
+                verdict: 'clean' | 'review' | 'block' | 'incomplete' | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                startedAt: null | string;
+                /** Format: date-time */
+                finishedAt: null | string;
+                /** @description Fixed wording; present when status is failed. */
+                error?: null | string;
+                /** @description The full scan report. Reasons are fixed text keyed by rule ID (see packages/engine/rules.json). */
+                report?: {
+                  tool: {
+                    /** @constant */
+                    name: 'dome';
+                    version: string;
+                    rulesHash?: string;
+                  } & {
+                    [key: string]: unknown;
+                  };
+                  target: string;
+                  /** @enum {string} */
+                  scope: 'full' | 'diff';
+                  /** @enum {string} */
+                  verdict: 'clean' | 'review' | 'block' | 'incomplete';
+                  findings: ({
+                    ruleId: string;
+                    relatedRules: string[];
+                    /** @enum {string} */
+                    severity: 'info' | 'review' | 'block';
+                    reasonKey: string;
+                    reason: string;
+                    locations: ({
+                      path: string;
+                      line?: number;
+                      column?: number;
+                    } & {
+                      [key: string]: unknown;
+                    })[];
+                    fixture?: boolean;
+                    allowed?: boolean;
+                  } & {
+                    [key: string]: unknown;
+                  })[];
+                  incomplete: ({
+                    path: string;
+                    /** @enum {string} */
+                    reason: 'too-large' | 'read-error' | 'invalid-config' | 'unsupported-entry' | 'parse-error' | 'rule-error';
+                    ruleId?: string;
+                  } & {
+                    [key: string]: unknown;
+                  })[];
+                  stats: {
+                    filesInTree?: number;
+                    filesInScope?: number;
+                    rulesRun?: number;
+                  } & {
+                    [key: string]: unknown;
+                  };
+                } & {
+                  [key: string]: unknown;
+                };
+                /** @description SHA-256 of the canonical JSON of `report`, as published on chain. */
+                reportHash?: string;
+                /** @description The registry transaction that published this scan, once it has. */
+                attestation: null | {
+                  tx: string;
+                };
+              } | null;
+              /** @description The newest Dome Registry attestation for the repository, as indexed. A retracted one is still returned, marked retracted. */
+              attestation: null | {
+                index: number;
+                commit: string;
+                /** @enum {string} */
+                verdict: 'clean' | 'review' | 'block' | 'unreadable';
+                reportHash: null | string;
+                rulesHash: null | string;
+                scanner: null | number;
+                attester: string;
+                ledger: number;
+                txHash: string;
+                /** Format: date-time */
+                closedAt: string;
+                retracted: boolean;
+                retractedBy?: null | string;
+                retractReason?: null | string;
+              };
+            };
+          };
+        };
+        /** @description Invalid request */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: string;
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/scans': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Queue a scan of a public GitHub repository
+     * @description Scans the default branch (or `ref`). Returns 200 with the existing scan when an identical one is already queued or running, and 503 on deployments that run no scan workers.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': {
+            /** @description https://github.com/<owner>/<repo> */
+            url: string;
+            /** @description Branch or tag name */
+            ref?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'queued' | 'running' | 'done' | 'failed';
+              links: {
+                self: string;
+              };
+            };
+          };
+        };
+        /** @description Accepted */
+        202: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'queued' | 'running' | 'done' | 'failed';
+              links: {
+                self: string;
+              };
+            };
+          };
+        };
+        /** @description Invalid request */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: string;
+            };
+          };
+        };
+        /** @description Rate limit exceeded */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: string;
+            };
+          };
+        };
+        /** @description Not configured */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: string;
+            };
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/scans/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get a scan and, once done, its report */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              id: string;
+              repository: {
+                owner: string;
+                repo: string;
+                url: string;
+              };
+              ref: null | string;
+              commit: null | string;
+              pullRequest: null | number;
+              /** @enum {string} */
+              status: 'queued' | 'running' | 'done' | 'failed';
+              /** @enum {null|string} */
+              verdict: 'clean' | 'review' | 'block' | 'incomplete' | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              startedAt: null | string;
+              /** Format: date-time */
+              finishedAt: null | string;
+              /** @description Fixed wording; present when status is failed. */
+              error?: null | string;
+              /** @description The full scan report. Reasons are fixed text keyed by rule ID (see packages/engine/rules.json). */
+              report?: {
+                tool: {
+                  /** @constant */
+                  name: 'dome';
+                  version: string;
+                  rulesHash?: string;
+                } & {
+                  [key: string]: unknown;
+                };
+                target: string;
+                /** @enum {string} */
+                scope: 'full' | 'diff';
+                /** @enum {string} */
+                verdict: 'clean' | 'review' | 'block' | 'incomplete';
+                findings: ({
+                  ruleId: string;
+                  relatedRules: string[];
+                  /** @enum {string} */
+                  severity: 'info' | 'review' | 'block';
+                  reasonKey: string;
+                  reason: string;
+                  locations: ({
+                    path: string;
+                    line?: number;
+                    column?: number;
+                  } & {
+                    [key: string]: unknown;
+                  })[];
+                  fixture?: boolean;
+                  allowed?: boolean;
+                } & {
+                  [key: string]: unknown;
+                })[];
+                incomplete: ({
+                  path: string;
+                  /** @enum {string} */
+                  reason: 'too-large' | 'read-error' | 'invalid-config' | 'unsupported-entry' | 'parse-error' | 'rule-error';
+                  ruleId?: string;
+                } & {
+                  [key: string]: unknown;
+                })[];
+                stats: {
+                  filesInTree?: number;
+                  filesInScope?: number;
+                  rulesRun?: number;
+                } & {
+                  [key: string]: unknown;
+                };
+              } & {
+                [key: string]: unknown;
+              };
+              /** @description SHA-256 of the canonical JSON of `report`, as published on chain. */
+              reportHash?: string;
+              /** @description The registry transaction that published this scan, once it has. */
+              attestation: null | {
+                tx: string;
+              };
+            };
+          };
+        };
+        /** @description Invalid request */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: string;
+            };
+          };
+        };
+        /** @description Not found */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: string;
+            };
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/webhooks/github': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * GitHub App webhook (push and pull_request events)
+     * @description Authenticated by the X-Hub-Signature-256 HMAC over the raw body; not for browser clients.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Accepted */
+        202: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** Format: uuid */
+              scan?: string;
+              ignored?: string;
+            };
+          };
+        };
+        /** @description Invalid request */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: string;
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: string;
+            };
+          };
+        };
+        /** @description Not configured */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              error: string;
+            };
+          };
+        };
+      };
+    };
     delete?: never;
     options?: never;
     head?: never;
@@ -90,289 +651,12 @@ export interface paths {
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    Error: {
-      error: string;
-    };
-    ScanRequest: {
-      /** @description https://github.com/<owner>/<repo> */
-      url: string;
-      /** @description Branch or tag; the default branch when omitted */
-      ref?: string;
-    };
-    /** @enum {string} */
-    ScanStatus: 'queued' | 'running' | 'done' | 'failed';
-    /** @enum {string} */
-    Verdict: 'clean' | 'review' | 'block' | 'incomplete';
-    /** @enum {string} */
-    Severity: 'info' | 'review' | 'block';
-    CreatedScan: {
-      id: string;
-      status: components['schemas']['ScanStatus'];
-      links: {
-        self: string;
-      };
-    };
-    Repository: {
-      owner: string;
-      repo: string;
-      url?: string;
-    };
-    Location: {
-      /** @description Repository-relative POSIX path. Repository-supplied: render as text. */
-      path: string;
-      line?: number;
-      column?: number;
-    };
-    Finding: {
-      ruleId: string;
-      relatedRules: string[];
-      severity: components['schemas']['Severity'];
-      reasonKey: string;
-      /** @description Engine wording. The frontend shows its vendored rule text for reasonKey instead. */
-      reason: string;
-      locations: components['schemas']['Location'][];
-      fixture?: boolean;
-      allowed?: boolean;
-    };
-    IncompleteRead: {
-      path: string;
-      /** @enum {string} */
-      reason: 'too-large' | 'read-error' | 'invalid-config' | 'unsupported-entry';
-    };
-    ScanReport: {
-      tool: {
-        /** @constant */
-        name: 'dome';
-        version: string;
-      };
-      target: string;
-      /** @enum {string} */
-      scope: 'full' | 'diff';
-      verdict: components['schemas']['Verdict'];
-      findings: components['schemas']['Finding'][];
-      incomplete: components['schemas']['IncompleteRead'][];
-      stats: {
-        filesInTree: number;
-        filesInScope: number;
-        rulesRun: number;
-      };
-    };
-    Scan: {
-      id: string;
-      repository: components['schemas']['Repository'];
-      ref: string | null;
-      commit: string | null;
-      pullRequest: number | null;
-      status: components['schemas']['ScanStatus'];
-      verdict: components['schemas']['Verdict'] | null;
-      /** Format: date-time */
-      createdAt: string;
-      /** Format: date-time */
-      startedAt: string | null;
-      /** Format: date-time */
-      finishedAt: string | null;
-      /** @description Present when status is failed. Not shown to users. */
-      error?: string;
-      /** @description Present once a report exists. */
-      report?: components['schemas']['ScanReport'];
-      /** @description SHA-256 of the report as canonical JSON. Present with report. */
-      reportHash?: string;
-      attestation: {
-        tx: string;
-      } | null;
-    };
-    OnChainAttestation: {
-      commit: string;
-      verdict: string;
-      reportHash: string;
-      attester: string;
-      ledger: number;
-      txHash: string;
-      /** Format: date-time */
-      closedAt: string;
-    };
-    RepoSummary: {
-      repository: components['schemas']['Repository'];
-      latestScan: components['schemas']['Scan'] | null;
-      attestation: components['schemas']['OnChainAttestation'] | null;
-    };
-    /**
-     * @description Kinds used by the backend index (packages/registry-client). They differ from the contract's kinds (task, font, config, script, package).
-     * @enum {string}
-     */
-    IndicatorKind: 'hash' | 'marker' | 'package' | 'domain';
-    IndicatorEntry: {
-      kind: components['schemas']['IndicatorKind'];
-      value: string;
-      campaign: string;
-      evidence: string[];
-    };
-    IndicatorPage: {
-      indicators: components['schemas']['IndicatorEntry'][];
-      nextCursor: string | null;
-    };
-    IndicatorLookup:
-      | {
-          sha256: string;
-          /** @constant */
-          known: false;
-        }
-      | {
-          sha256: string;
-          /** @constant */
-          known: true;
-          campaign: string;
-          evidence: string[];
-          ledger: number;
-          txHash: string;
-        };
-  };
-  responses: {
-    /** @description Error */
-    Error: {
-      headers: {
-        [name: string]: unknown;
-      };
-      content: {
-        'application/json': components['schemas']['Error'];
-      };
-    };
-  };
+  schemas: never;
+  responses: never;
   parameters: never;
   requestBodies: never;
   headers: never;
   pathItems: never;
 }
 export type $defs = Record<string, never>;
-export interface operations {
-  createScan: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ScanRequest'];
-      };
-    };
-    responses: {
-      /** @description The same repository and ref is already queued or running */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CreatedScan'];
-        };
-      };
-      /** @description Scan queued */
-      202: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CreatedScan'];
-        };
-      };
-      400: components['responses']['Error'];
-      429: components['responses']['Error'];
-    };
-  };
-  getScan: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description The scan */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['Scan'];
-        };
-      };
-      404: components['responses']['Error'];
-    };
-  };
-  getRepo: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        owner: string;
-        repo: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Repository summary */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['RepoSummary'];
-        };
-      };
-      400: components['responses']['Error'];
-    };
-  };
-  listIndicators: {
-    parameters: {
-      query?: {
-        limit?: number;
-        cursor?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description A page of indicators */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['IndicatorPage'];
-        };
-      };
-      400: components['responses']['Error'];
-    };
-  };
-  getIndicator: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        sha256: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Whether the hash is an active indicator */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['IndicatorLookup'];
-        };
-      };
-      400: components['responses']['Error'];
-    };
-  };
-}
+export type operations = Record<string, never>;

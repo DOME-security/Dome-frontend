@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { reportHash } from '../../lib/hash';
+import type { OnChainAttestation } from '../../lib/types';
 import { COMMIT, repoSummary, scan } from '../../test/fixtures';
 import { renderRoute } from '../../test/render';
 import { sentRequests } from '../../test/server';
@@ -9,15 +10,19 @@ import { fakeChain, setFakes } from '../../test/services';
 
 const PATH = '/v1/repos/dome-security/demo-repo';
 
-async function attestation(overrides: { reportHash?: string; commit?: string } = {}) {
+async function attestation(overrides: Partial<OnChainAttestation> = {}): Promise<OnChainAttestation> {
   return {
+    index: 0,
     commit: COMMIT,
     verdict: 'review',
     reportHash: await reportHash(scan().report),
+    rulesHash: null,
+    scanner: 1,
     attester: `G${'B'.repeat(55)}`,
     ledger: 123,
     txHash: '1'.repeat(64),
     closedAt: '2026-10-28T10:01:00Z',
+    retracted: false,
     ...overrides,
   };
 }
@@ -69,13 +74,22 @@ describe('/repos/:owner/:repo', () => {
     expect(sentRequests).toHaveLength(0);
   });
 
+  it('says when the attestation was retracted', async () => {
+    const att = await attestation({ retracted: true });
+    renderRoute(
+      '/repos/dome-security/demo-repo',
+      http.get(PATH, () => HttpResponse.json(repoSummary({ attestation: att }))),
+    );
+    expect(await screen.findByText(/this attestation was withdrawn/)).toBeInTheDocument();
+  });
+
   it('verifies the indexed attestation against the ledger', async () => {
     const att = await attestation();
     const latestAttestation = vi.fn(() =>
       Promise.resolve({
         commit: att.commit,
         verdict: att.verdict,
-        report: att.reportHash,
+        report: att.reportHash!,
         attester: att.attester,
         at: 1,
         retractedBy: null,
@@ -98,7 +112,7 @@ describe('/repos/:owner/:repo', () => {
           Promise.resolve({
             commit: att.commit,
             verdict: 'block',
-            report: att.reportHash,
+            report: att.reportHash!,
             attester: att.attester,
             at: 1,
             retractedBy: null,

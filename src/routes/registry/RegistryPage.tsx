@@ -94,7 +94,7 @@ export function RegistryPage() {
                 <tbody>
                   {shown.map((indicator) => (
                     <tr key={`${indicator.kind}:${indicator.value}`}>
-                      <td>{indicatorKindLabel(indicator.kind)}</td>
+                      <td>{indicatorKindLabel(indicator.fileKind ?? indicator.kind)}</td>
                       <td className={ui.mono}>
                         {isSha256(indicator.value) ? (
                           <Link to={`/registry/indicator/${indicator.value}`} title={indicator.value}>
