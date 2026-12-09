@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { m } from '../../i18n';
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { FindingBadge } from '../../components/FindingBadge';
 import { InlineNodes } from '../../components/SafeMarkdown';
@@ -8,7 +8,7 @@ import { api } from '../../lib/api';
 import { parseGitHubRepo } from '../../lib/github';
 import { parseInline } from '../../lib/markdown';
 import { VERDICT_TEXT } from '../../lib/rules';
-import { useWatchlist, type WatchedRepo } from '../../lib/watchlist';
+import { serializeWatchlist, useWatchlist, type WatchedRepo } from '../../lib/watchlist';
 import ui from '../../styles/ui.module.css';
 import { ACTION_WORKFLOW } from './actionWorkflow';
 import styles from './DashboardPage.module.css';
@@ -106,10 +106,15 @@ function ActionSetup() {
 }
 
 export function DashboardPage() {
-  const { list, add, remove } = useWatchlist();
+  const { list, add, remove, importText } = useWatchlist();
   const [input, setInput] = useState('');
   const [inputError, setInputError] = useState<string | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importDraft, setImportDraft] = useState('');
+  const [importMessage, setImportMessage] = useState<string | null>(null);
   const inputId = useId();
+  const importFileId = useId();
+  const importTextId = useId();
 
   function onAdd(event: FormEvent) {
     event.preventDefault();
@@ -121,6 +126,46 @@ export function DashboardPage() {
     setInputError(null);
     add({ owner: parsed.owner, repo: parsed.repo });
     setInput('');
+  }
+
+  function onExport() {
+    const blob = new Blob([serializeWatchlist(list)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'dome-watchlist.json';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function runImport(raw: string) {
+    if (!raw.trim()) {
+      setImportMessage(m.dashboard.importEmpty);
+      return;
+    }
+    const result = importText(raw);
+    if (result.tooLarge) {
+      setImportMessage(m.dashboard.importTooLarge);
+      return;
+    }
+    setImportMessage(
+      m.dashboard.importSummary(result.added, result.duplicates, result.invalid, result.limitSkipped),
+    );
+  }
+
+  function onImportSubmit(event: FormEvent) {
+    event.preventDefault();
+    runImport(importDraft);
+  }
+
+  async function onImportFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    runImport(text);
+    event.target.value = '';
   }
 
   return (
@@ -160,6 +205,53 @@ export function DashboardPage() {
         {inputError && (
           <p role="alert" className={ui.hint}>
             {inputError}
+          </p>
+        )}
+        <div className={styles.transferBar}>
+          <button type="button" className={ui.secondary} onClick={onExport} disabled={list.length === 0}>
+            {m.dashboard.exportList}
+          </button>
+          <button
+            type="button"
+            className={ui.secondary}
+            aria-expanded={importOpen}
+            onClick={() => setImportOpen((open) => !open)}
+          >
+            {m.dashboard.importToggle}
+          </button>
+        </div>
+        {importOpen && (
+          <form onSubmit={onImportSubmit} className={`${ui.card} ${styles.importPanel}`}>
+            <h3>{m.dashboard.importHeading}</h3>
+            <div>
+              <label htmlFor={importFileId} className={ui.label}>
+                {m.dashboard.importFileLabel}
+              </label>
+              <input id={importFileId} type="file" accept=".json,.txt,application/json,text/plain" onChange={onImportFile} />
+            </div>
+            <div>
+              <label htmlFor={importTextId} className={ui.label}>
+                {m.dashboard.importTextLabel}
+              </label>
+              <textarea
+                id={importTextId}
+                className={`${ui.input} ${styles.importTextarea}`}
+                placeholder={m.dashboard.importPlaceholder}
+                value={importDraft}
+                onChange={(e) => setImportDraft(e.target.value)}
+                spellCheck={false}
+              />
+            </div>
+            <div className={styles.importActions}>
+              <button type="submit" className={ui.button}>
+                {m.dashboard.importSubmit}
+              </button>
+            </div>
+          </form>
+        )}
+        {importMessage && (
+          <p role="status" className={ui.hint}>
+            {importMessage}
           </p>
         )}
         {list.length === 0 ? (
