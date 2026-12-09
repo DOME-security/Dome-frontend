@@ -28,3 +28,16 @@
 .links li {
   margin-bottom: var(--space-2);
 }
+
+.status {
+  margin-top: var(--space-4);
+}
+
+.number {
+  color: var(--color-text-muted);
+}
+
+.rules li {
+  margin-bottom: var(--space-2);
+  overflow-wrap: anywhere;
+}

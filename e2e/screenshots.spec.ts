@@ -7,7 +7,7 @@ import { ACTIVE_HASH, mockApi } from './mock-api';
 test.skip(!process.env.SCREENSHOTS, 'Run with pnpm screenshots');
 
 const SHOTS: { name: string; path: string; wait: RegExp | string; prepare?: (page: Page) => Promise<void> }[] = [
-  { name: 'home', path: '/', wait: 'Check a repo before you open it.' },
+  { name: 'home', path: '/', wait: 'Check Stellar repos before you open them' },
   { name: 'check-repo-report', path: '/check/repo?scan=scan-e2e', wait: /Blocked/ },
   { name: 'check-file', path: '/check/file', wait: 'Check a file' },
   { name: 'indicator', path: `/registry/indicator/${ACTIVE_HASH}`, wait: /Verified/ },

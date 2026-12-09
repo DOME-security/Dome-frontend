@@ -6,7 +6,7 @@ import { ACTIVE_HASH, mockApi, REPO } from './mock-api';
 // Every page, in both themes, with zero serious or critical axe violations
 // and no sideways scrolling at 320 px.
 const PAGES: [string, string | RegExp][] = [
-  ['/', 'Check a repo before you open it.'],
+  ['/', 'Check Stellar repos before you open them'],
   ['/check/repo', 'Check a repo'],
   ['/check/repo?scan=scan-e2e', 'Check a repo'],
   ['/check/file', 'Check a file'],

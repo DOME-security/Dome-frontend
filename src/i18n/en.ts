@@ -10,7 +10,7 @@ const network = { testnet: 'Stellar testnet', mainnet: 'Stellar mainnet' } as co
 
 export const en = {
   app: {
-    title: 'Dome: check before you open',
+    title: 'Dome: check Stellar repos before you open them',
     titleSuffix: (page: string) => `${page} · Dome`,
     skipLink: 'Skip to content',
     brand: 'Dome',
@@ -202,11 +202,32 @@ export const en = {
   },
 
   home: {
-    heading: 'Check a repo before you open it.',
-    lead: 'Some repositories run code the moment you open the folder, install dependencies or start a build. Dome shows you what a repo would run and whether it matches a known attack, with nothing to install.',
-    checkRepo: 'Check a GitHub repo',
-    checkFile: 'Check a single file',
-    safeHeading: 'Three things that keep you safe',
+    heading: 'Check Stellar repos before you open them, and verify the result on-chain.',
+    lead: 'A Stellar Wave brings many new repositories and pull requests at once. Dome shows what a GitHub repository would run when you open, install or build it, and records the verdict in the Dome Registry, a Soroban contract on Stellar, so anyone can check it on the ledger without trusting Dome.',
+    checkRepo: 'Check a Stellar repo',
+    seeWave: 'See Wave repos on-chain',
+    status:
+      'Testnet beta: the registry runs on Stellar testnet and holds demo data while it is reviewed. Mainnet is off. Files you check are hashed in your browser and never uploaded.',
+    howHeading: 'How it works',
+    how: [
+      {
+        title: 'Scan',
+        body: 'Paste a GitHub link. Dome reads the repository without running it and reports every file that would run code on open, install or build.',
+      },
+      {
+        title: 'Attest',
+        body: 'The verdict, the commit and the SHA-256 of the report are written to the Dome Registry contract on Stellar by a registered attester.',
+      },
+      {
+        title: 'Verify',
+        body: 'Your browser recomputes the report hash and compares it with the ledger, and every record links to stellar.expert. If the Dome API and the ledger disagree, the page says so.',
+      },
+    ],
+    stellarHeading: 'Checks written for Stellar developers',
+    stellarLead:
+      'Alongside the editor and package auto-run rules, Dome looks for code that goes after what Stellar developers keep on their machines:',
+    stellarRulesLink: 'Every rule, with why it matters',
+    safeHeading: 'Three habits that keep your keys safe',
     steps: [
       {
         title: 'Check before you open',
@@ -217,24 +238,25 @@ export const en = {
         body: 'Leave Workspace Trust on and set task.allowAutomaticTasks to off, so nothing runs just because you opened a folder.',
       },
       {
-        title: 'Never install from an unknown repo on a machine with keys',
-        body: 'npm install runs scripts. Do it in a container or a throwaway machine, never next to your wallet or SSH keys.',
+        title: 'Keep keys away from unknown code',
+        body: 'Create Stellar CLI identities with --secure-store, and run npm install for unknown repositories in a container, never next to your wallet.',
       },
     ],
     moreHeading: 'More from Dome',
     more: [
       { to: '/guides/infected', link: 'I think I was infected', text: 'what to do, in order, starting now.' },
       {
+        to: '/registry',
+        link: 'Browse the Dome Registry',
+        text: 'known-bad files, approved by several curators and recorded on Stellar.',
+      },
+      { to: '/guides/wave', link: 'Stellar Wave review routine', text: 'for maintainers and contributors during a Wave.' },
+      {
         to: '/guides/hardening',
         link: 'Harden your editor and repo',
         text: 'settings and repo rules that stop auto-run attacks.',
       },
-      {
-        to: '/registry',
-        link: 'Browse the Dome Registry',
-        text: 'known-bad files, approved by curators and recorded on Stellar.',
-      },
-      { to: '/guides/wave', link: 'Stellar Wave review routine', text: 'for maintainers and contributors during a Wave.' },
+      { to: '/check/file', link: 'Check a single file', text: 'hashed in your browser, never uploaded.' },
     ],
   },
 
