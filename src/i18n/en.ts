@@ -432,6 +432,24 @@ export const en = {
     published: 'Published',
     remove: 'Remove',
     removeLabel: (name: string) => `Stop following ${name}`,
+    exportList: 'Export JSON',
+    importToggle: 'Import list',
+    importHeading: 'Import repositories',
+    importFileLabel: 'Choose a file',
+    importTextLabel: 'Or paste JSON or one owner/repo or GitHub URL per line',
+    importPlaceholder: 'owner/repo\nhttps://github.com/owner/another-repo',
+    importSubmit: 'Import',
+    importTooLarge: 'Import input is too large (maximum 64 KB).',
+    importEmpty: 'Paste repositories or choose a file to import.',
+    importSummary: (added: number, duplicates: number, invalid: number, limitSkipped: number) => {
+      const parts = [
+        `${added} added`,
+        `${duplicates} skipped as duplicate`,
+        `${invalid} skipped as invalid`,
+      ];
+      if (limitSkipped > 0) parts.push(`${limitSkipped} skipped over the 50-repository limit`);
+      return `Import complete: ${parts.join(', ')}.`;
+    },
     actionHeading: 'Scan every pull request',
     actionIntro:
       'Add the Dome GitHub Action so every pull request is scanned before anyone checks it out. It runs on `pull_request` with a read-only token, so a fork cannot use it to reach your secrets.',

@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { repoSummary, scan } from '../../test/fixtures';
 import { renderRoute } from '../../test/render';
 
@@ -58,5 +58,45 @@ describe('/dashboard', () => {
     expect(workflow).toHaveTextContent('pull_request:');
     expect(workflow).toHaveTextContent('contents: read');
     expect(workflow.textContent).not.toMatch(/^\s*pull_request_target:/m);
+  });
+
+  it('exports the followed list as JSON and imports pasted entries with counts', async () => {
+    const createObjectURL = vi.fn(() => 'blob:watchlist');
+    const revokeObjectURL = vi.fn();
+    Object.defineProperty(URL, 'createObjectURL', { value: createObjectURL, configurable: true });
+    Object.defineProperty(URL, 'revokeObjectURL', { value: revokeObjectURL, configurable: true });
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    const { user } = renderRoute(
+      '/dashboard',
+      http.get('/v1/repos/dome-security/demo-repo', () =>
+        HttpResponse.json(repoSummary({ latestScan: scan({ verdict: 'clean' }) })),
+      ),
+      http.get('/v1/repos/stellar/cli', () =>
+        HttpResponse.json({ repository: { owner: 'stellar', repo: 'cli' }, latestScan: null, attestation: null }),
+      ),
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'Import list' }));
+    const textarea = screen.getByLabelText(/Or paste JSON/i);
+    await user.type(
+      textarea,
+      'dome-security/demo-repo{enter}https://github.com/stellar/cli{enter}dome-security/demo-repo{enter}../bad{enter}<script>x</script>',
+    );
+    await user.click(screen.getByRole('button', { name: 'Import' }));
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Import complete: 2 added, 1 skipped as duplicate, 2 skipped as invalid.',
+    );
+    expect(JSON.parse(localStorage.getItem('dome-watchlist')!)).toEqual([
+      { owner: 'dome-security', repo: 'demo-repo' },
+      { owner: 'stellar', repo: 'cli' },
+    ]);
+
+    await user.click(screen.getByRole('button', { name: 'Export JSON' }));
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:watchlist');
+    clickSpy.mockRestore();
   });
 });
