@@ -44,6 +44,14 @@ export async function installFakes(page: Page, options: FakeOptions = {}): Promi
         async latestAttestation() {
           return o.attestation ? { ...o.attestation, attester: `G${'C'.repeat(55)}`, at: 1, retractedBy: null } : null;
         },
+        async attestationHistory() {
+          return o.attestation
+            ? {
+                total: 1,
+                items: [{ ...o.attestation, attester: `G${'C'.repeat(55)}`, at: 1, retractedBy: null, retractReason: null }],
+              }
+            : { total: 0, items: [] };
+        },
         async isCurator() {
           return o.curator ?? true;
         },

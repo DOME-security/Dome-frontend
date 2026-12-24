@@ -13,6 +13,7 @@ import { compareAttestation } from '../../lib/stellar/spotcheck';
 import { useLedgerCheck } from '../../lib/stellar/useLedgerCheck';
 import ui from '../../styles/ui.module.css';
 import { NotFoundPage } from '../not-found/NotFoundPage';
+import { AttestationHistory } from './AttestationHistory';
 
 const CHECK_TEXT: Record<ReportCheck, string> = m.repo.check;
 
@@ -123,6 +124,7 @@ export function RepoPage() {
           ) : (
             <p className={ui.muted}>{m.repo.noAttestation}</p>
           )}
+          <AttestationHistory owner={owner} repo={repo} />
           <h2>{m.repo.latestScan}</h2>
           {data.latestScan?.status === 'done' && data.latestScan.report ? (
             <ReportView report={data.latestScan.report} repository={data.latestScan.repository} commit={data.latestScan.commit} />
