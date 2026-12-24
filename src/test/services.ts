@@ -1,6 +1,8 @@
 import { afterEach, vi } from 'vitest';
 import type { Services } from '../lib/services';
+import { readAttestationHistory } from '../lib/stellar/registry-client';
 import type { RegistryChain, Wallet } from '../lib/stellar/types';
+import type { Attestation } from '../vendor/registry-bindings';
 
 const offline = () => Promise.reject(new Error('No Stellar RPC in unit tests'));
 
@@ -10,6 +12,7 @@ export function fakeChain(overrides: Partial<RegistryChain> = {}): RegistryChain
     indicator: vi.fn(offline),
     isKnownBad: vi.fn(offline),
     latestAttestation: vi.fn(offline),
+    attestationHistory: vi.fn(offline),
     isCurator: vi.fn(offline),
     prepare: vi.fn(offline),
     ...overrides,
@@ -38,6 +41,21 @@ export function setFakes(fakes: { chain?: RegistryChain; wallet?: Wallet }): voi
 export function testServices(): Services {
   const { chain, wallet } = current;
   return { chain: () => Promise.resolve(chain), wallet: () => Promise.resolve(wallet) };
+}
+
+/** Fake `attestationHistory` backed by an oldest-first array of contract `Attestation`s, exercising `readAttestationHistory`. */
+export function fakeAttestationHistory(records: Attestation[]): RegistryChain['attestationHistory'] {
+  const contract = {
+    attestation_count: vi.fn(async () => ({ result: records.length }) as never),
+    history: vi.fn(async ({ start, limit }: { repo: Uint8Array; start: number; limit: number }) => {
+      if (limit < 1 || limit > 50) {
+        return { result: { isErr: () => true, unwrapErr: () => ({ code: 8 }), unwrap: () => [] } } as never;
+      }
+      const slice = records.slice(start, start + limit);
+      return { result: { isErr: () => false, unwrapErr: () => null, unwrap: () => slice } } as never;
+    }),
+  };
+  return (_net, _owner, _repo, start, limit) => readAttestationHistory(contract, new Uint8Array(32), start, limit);
 }
 
 afterEach(() => {

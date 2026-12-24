@@ -1,5 +1,5 @@
 import type { NetworkConfig, StellarNetwork } from '../config';
-import type { ChainAttestation, ChainIndicator } from './spotcheck';
+import type { AttestationHistoryPage, ChainAttestation, ChainIndicator } from './spotcheck';
 
 /** One curator action; each becomes exactly one transaction. Byte fields are lowercase hex. */
 export type CuratorAction =
@@ -27,6 +27,13 @@ export interface RegistryChain {
   indicator(net: NetworkConfig, hash: string): Promise<ChainIndicator | null>;
   isKnownBad(net: NetworkConfig, hash: string): Promise<boolean>;
   latestAttestation(net: NetworkConfig, owner: string, repo: string): Promise<ChainAttestation | null>;
+  attestationHistory(
+    net: NetworkConfig,
+    owner: string,
+    repo: string,
+    start: number,
+    limit: number,
+  ): Promise<AttestationHistoryPage>;
   isCurator(net: NetworkConfig, account: string): Promise<boolean>;
   prepare(net: NetworkConfig, action: CuratorAction, source: string): Promise<PreparedTransaction>;
 }

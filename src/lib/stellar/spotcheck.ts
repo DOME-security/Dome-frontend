@@ -19,7 +19,7 @@ export interface ChainIndicator {
   proposedAt: number;
 }
 
-/** A repository's latest attestation as read from the contract. */
+/** A repository's attestation as read from the contract. */
 export interface ChainAttestation {
   commit: string;
   verdict: string;
@@ -27,6 +27,13 @@ export interface ChainAttestation {
   attester: string;
   at: number;
   retractedBy: string | null;
+  retractReason?: string | null;
+}
+
+/** A page of a repository's on-chain attestation history, newest first. */
+export interface AttestationHistoryPage {
+  total: number;
+  items: ChainAttestation[];
 }
 
 export type SpotCheck =

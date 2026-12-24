@@ -3,7 +3,7 @@ import type { NetworkConfig } from '../config';
 import { sha256Hex } from '../hash';
 import { bytesToHex, hexToBytes } from './bytes';
 import { PASSPHRASE } from './networks';
-import type { ChainAttestation, ChainIndicator } from './spotcheck';
+import type { AttestationHistoryPage, ChainAttestation, ChainIndicator } from './spotcheck';
 import type { CuratorAction, PreparedTransaction, RegistryChain, SignTransaction } from './types';
 
 // Reads and curator transactions through the generated contract bindings
@@ -41,7 +41,25 @@ function toChainAttestation(a: Attestation): ChainAttestation {
     attester: a.attester,
     at: Number(a.at),
     retractedBy: a.retracted_by ?? null,
+    retractReason: a.retract_reason ? bytesToHex(a.retract_reason) : null,
   };
+}
+
+/** Paging arithmetic over the contract's oldest-first `attestation_count` + `history` (max 50), returning newest first. */
+export async function readAttestationHistory(
+  contract: Pick<Client, 'attestation_count' | 'history'>,
+  repo: Uint8Array,
+  start: number,
+  limit: number,
+): Promise<AttestationHistoryPage> {
+  if (start < 0 || limit < 1 || limit > 50) throw new Error('Error(Contract, #8)');
+  const total = (await contract.attestation_count({ repo })).result;
+  const end = total - start;
+  if (total <= 0 || end <= 0) return { total, items: [] };
+  const chainStart = Math.max(0, end - limit);
+  const tx = await contract.history({ repo, start: chainStart, limit: end - chainStart });
+  if (tx.result.isErr()) throw new Error(`Error(Contract, #${(tx.result.unwrapErr() as { code?: number }).code ?? 0})`);
+  return { total, items: [...tx.result.unwrap()].reverse().map(toChainAttestation) };
 }
 
 /** Repository id convention shared with dome-backend: SHA-256 of `github.com/<owner>/<repo>`, lowercased. */
@@ -77,6 +95,10 @@ export const sorobanRegistry: RegistryChain = {
   async latestAttestation(net, owner, repo) {
     const tx = await client(net).latest({ repo: await repoId(owner, repo) });
     return tx.result ? toChainAttestation(tx.result) : null;
+  },
+
+  async attestationHistory(net, owner, repo, start, limit) {
+    return readAttestationHistory(client(net), await repoId(owner, repo), start, limit);
   },
 
   async isCurator(net, account) {
